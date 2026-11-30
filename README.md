@@ -1,0 +1,46 @@
+# Legacy AI
+
+Your own private chat app on the Claude API: streaming replies, saved chat history,
+saved prompts, model picker, light and dark themes, phone friendly.
+Python standard library only. No pip install.
+
+## Run
+
+    cd legacy-ai
+    python3 chat.py
+
+Open http://127.0.0.1:8090 and finish setup on the page: choose a password and paste
+your Anthropic API key. The app asks Anthropic which models your key can use and keeps
+the newest Opus, Sonnet and Haiku in the picker. Everything else is under Settings.
+
+Keep it running in the background (no systemd needed):
+
+    setsid nohup python3 chat.py > chat.log 2>&1 &
+
+## Open it from your phone
+
+Finish the first-time setup BEFORE you expose the app, because whoever opens the page
+first can choose the password. Then start a Cloudflare quick tunnel:
+
+    cloudflared tunnel --url http://127.0.0.1:8090
+
+It prints an https://something.trycloudflare.com link. Open it and sign in.
+For a permanent address, add a public hostname for http://localhost:8090 in your tunnel.
+
+## Pages
+
+- Chat: history, search, rename, export, regenerate, copy, stop
+- Prompts: saved prompts, tap Use to start a chat with one
+- Settings: General (name, custom instructions, defaults), API and models
+  (key, detected models, picker), Appearance (themes, text size), Usage and data
+  (budget, last 14 days, per model, export or delete everything), Security (password,
+  sign out everywhere)
+
+## Notes
+
+- The API key is stored in data/chat.db on this server and is never sent back to the
+  browser. Never commit data/ or .env (the .gitignore already excludes them).
+- The usage meter counts tokens spent inside this app, not your Anthropic balance.
+- Do not share the link or password: every message spends your tokens.
+- Test without spending tokens: python3 tests/test_chat.py
+- Optional environment variables: CHAT_HOST, CHAT_PORT, CHAT_DATA, CHAT_API_BASE.
