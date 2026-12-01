@@ -119,7 +119,7 @@ def main():
         assert {m["id"] for m in me["models"]} == {"claude-haiku-5-5", "claude-3-5-haiku-20241022"}, me["models"]
         s, html = c.req("GET", "/", raw=True)
         assert "bLegacyb Chat" in html and "{{NAME}}" not in html
-        s, j = c.req("PATCH", "/api/settings", {"app_name": "Legacy AI", "enabled_models": ["claude-sonnet-5-5", "claude-haiku-5-5"], "default_model": "claude-sonnet-5-5"})
+        s, j = c.req("PATCH", "/api/settings", {"app_name": "Claude", "enabled_models": ["claude-sonnet-5-5", "claude-haiku-5-5"], "default_model": "claude-sonnet-5-5"})
         assert s == 200
 
         # ---- chat flow ----
@@ -159,7 +159,7 @@ def main():
 
         s, j = c.req("PATCH", f"/api/chats/{cid}", {"title": "  My   chat  "})
         s, md = c.req("GET", f"/api/chats/{cid}/export", raw=True)
-        assert md.startswith("# My chat") and "**Legacy AI**" in md, md[:80]
+        assert md.startswith("# My chat") and "**Claude**" in md, md[:80]
 
         # ---- prompts ----
         s, j = c.req("POST", "/api/prompts", {"title": "", "body": "x"})

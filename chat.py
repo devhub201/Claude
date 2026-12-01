@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Legacy AI - a small private chat app on top of the Claude API.
+"""Claude - a small private chat app on top of the Claude API.
 
 Python standard library only. One file, plus index.html next to it.
 
@@ -61,7 +61,7 @@ API_BASE = env("CHAT_API_BASE", "https://api.anthropic.com").rstrip("/")
 ENV_MODEL = env("CHAT_MODEL", "claude-sonnet-5-5")
 ENV_BUDGET = int(env("CHAT_BUDGET", "50000000"))
 DATA = Path(env("CHAT_DATA", str(HERE / "data")))
-DEFAULT_NAME = "Legacy AI"
+DEFAULT_NAME = "Claude"
 
 FALLBACK_MODELS = [
     {"id": "claude-sonnet-5-5", "label": "Sonnet 5.5", "created": "3"},

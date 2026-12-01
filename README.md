@@ -1,4 +1,4 @@
-# Legacy AI
+# Claude
 
 Your own private chat app on the Claude API: streaming replies, saved chat history,
 saved prompts, model picker, light and dark themes, phone friendly.

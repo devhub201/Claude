@@ -78,7 +78,7 @@ def run(b, name, ctxargs, theme=None):
     pg.click("[data-do=saveName]")
     pg.wait_for_function("document.title === 'Legacy Mind'") if False else time.sleep(0.8)
     assert pg.title() == "Legacy Mind", pg.title()
-    pg.fill("#sName", "Legacy AI"); pg.click("[data-do=saveName]"); time.sleep(0.6)
+    pg.fill("#sName", "Claude"); pg.click("[data-do=saveName]"); time.sleep(0.6)
     # prompts page
     if pg.is_visible("#menu"):
         pg.click("#menu"); time.sleep(0.4)

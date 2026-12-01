@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tiny fake of the Anthropic /v1/messages endpoint, for testing Legacy AI offline.
+"""Tiny fake of the Anthropic /v1/messages endpoint, for testing Claude offline.
 
 Streams a canned markdown reply word by word. Send the text "FAIL" to get a 529,
 "SLOW" for a long reply (to test Stop), "TITLE" requests (non-stream) get a title.
