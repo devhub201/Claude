@@ -802,6 +802,10 @@ def me_payload(authed: bool):
 # ───────────────────────── HTTP handler ─────────────────────────
 
 INDEX = HERE / "index.html"
+STATIC = HERE / "static"
+SERVICE_WORKER = ("self.addEventListener(\"install\", () => self.skipWaiting());\n"
+                  "self.addEventListener(\"activate\", e => e.waitUntil(self.clients.claim()));\n"
+                  "self.addEventListener(\"fetch\", () => {});\n")
 FAVICON = (
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><defs><radialGradient id="g" cx="38%" cy="34%" r="70%">'
     '<stop offset="0" stop-color="#FFE9B8"/><stop offset=".5" stop-color="#FF8A1F"/><stop offset="1" stop-color="#FF3D77"/>'
@@ -900,6 +904,20 @@ class Handler(BaseHTTPRequestHandler):
             return
         if p in ("/favicon.svg", "/favicon.ico"):
             return self.send_bytes(200, FAVICON.encode(), "image/svg+xml")
+        if p == "/manifest.webmanifest":
+            icons = [{"src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+                     {"src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+                     {"src": "/icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}]
+            man = {"name": app_name(), "short_name": app_name()[:12], "start_url": "/", "scope": "/", "display": "standalone",
+                   "background_color": "#0D0A10", "theme_color": "#0D0A10", "icons": icons}
+            return self.send_bytes(200, json.dumps(man).encode(), "application/manifest+json")
+        if p == "/sw.js":
+            return self.send_bytes(200, SERVICE_WORKER.encode(), "text/javascript; charset=utf-8")
+        if p in ("/icon-192.png", "/icon-512.png", "/icon-maskable.png"):
+            f = STATIC / p.lstrip("/")
+            if not f.is_file():
+                return self.err(404, "Icon not found.")
+            return self.send_bytes(200, f.read_bytes(), "image/png")
         if p == "/artifact-frame":
             self._frame = True
             try:

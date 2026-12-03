@@ -1,0 +1,62 @@
+name: Build Android app
+
+# Builds an installable APK in GitHub's cloud, so no computer is needed.
+# Run it from the Actions tab (Run workflow), then download Claude.apk from the Releases page.
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "android/**"
+      - ".github/workflows/android.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: android-actions/setup-android@v3
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.7"
+
+      - name: Put the server address from android/server_url.txt into the app (optional)
+        run: |
+          url="$(tr -d ' \r\n' < android/server_url.txt)"
+          if [ -n "$url" ]; then
+            if ! printf '%s' "$url" | grep -Eq '^https?://[A-Za-z0-9._:/-]+$'; then
+              echo "server_url.txt must be one plain http(s) address, for example https://chat.example.com"; exit 1
+            fi
+            printf '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <string name="default_url">%s</string>\n</resources>\n' "$url" > android/app/src/main/res/values/default_url.xml
+            echo "Default address set."
+          else
+            echo "No default address. The app will ask for it on first launch."
+          fi
+
+      - name: Build
+        working-directory: android
+        run: gradle assembleDebug --no-daemon --stacktrace
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Claude-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Publish to Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk Claude.apk
+          gh release create "apk-${GITHUB_RUN_NUMBER}" Claude.apk \
+            --title "Claude for Android (build ${GITHUB_RUN_NUMBER})" \
+            --notes "Install Claude.apk on your phone (allow installs from your browser when asked). On first launch enter your server address." \
+            --latest

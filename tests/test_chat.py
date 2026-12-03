@@ -191,6 +191,7 @@ def main():
         assert s == 400
         s, chat2 = c.req("POST", "/api/chats", {})
         c.stream(f"/api/chats/{chat2['id']}/messages", {"content": "hello"})
+        time.sleep(2)      # let background title requests finish so they cannot change the totals mid-check
         s, u3 = c.req("GET", "/api/usage")
         s, j = c.req("POST", "/api/chats/delete-all", {"confirm": True})
         assert s == 200
@@ -228,6 +229,16 @@ def main():
         assert s == 400 and "No API key" in j["error"], (s, j)
         s, j = c.req("POST", "/api/settings/key", {"key": "sk-test"})
         assert s == 200 and j["has_key"] and j["detected"]
+
+        # ---- installable app (PWA) ----
+        import json as _json
+        s_, man = c.req("GET", "/manifest.webmanifest")
+        mj = man if isinstance(man, dict) else _json.loads(man)
+        assert s_ == 200 and mj["display"] == "standalone" and {i["sizes"] for i in mj["icons"]} == {"192x192", "512x512"}, man
+        for ic in ("/icon-192.png", "/icon-512.png", "/icon-maskable.png"):
+            s_, raw_ = c.req("GET", ic, raw=True); assert s_ == 200 and raw_[1:4] == "PNG", ic
+        s_, sw_ = c.req("GET", "/sw.js", raw=True); assert s_ == 200 and "fetch" in sw_
+        s_, page = c.req("GET", "/", raw=True); assert 'rel="manifest"' in page and "serviceWorker" in page
 
         # ---- v3: attachments ----
         import base64

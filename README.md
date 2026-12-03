@@ -52,6 +52,17 @@ For a permanent address, add a public hostname for http://localhost:8090 in your
 - **Styles:** Normal, Concise, Explanatory, Formal and Learning, per chat.
 - Test the UI in a real browser (no tokens spent): `python3 tests/ui_v3.py /tmp`
 
+## Install it as an app
+
+- **Quickest (no build):** open your server address in Chrome, menu, **Install app** (or **Add to Home screen**).
+  It opens full screen with its own icon. This needs the https address from your tunnel.
+- **APK:** the repo builds one in GitHub's cloud. Open the **Actions** tab, pick **Build Android app**, press
+  **Run workflow**. After a few minutes download `Claude.apk` from the **Releases** page and install it
+  (Android asks to allow installs from your browser). On first launch it asks for your server address; to bake the
+  address in, write it in `android/server_url.txt` before building. The app is only a window onto your server:
+  chats, the key and the password stay on the server. It allows plain `http://` addresses so a home network works.
+  The APK is debug-signed, which is fine for your own phone but not for the Play Store.
+
 ## Notes
 
 - The API key is stored in data/chat.db on this server and is never sent back to the
