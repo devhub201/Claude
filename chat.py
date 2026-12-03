@@ -486,10 +486,14 @@ def rate_ok(key: str, limit: int, window: float) -> bool:
 # ───────────────────────── Anthropic client ─────────────────────────
 
 
-def _conn(timeout):
-    u = urllib.parse.urlparse(API_BASE)
+def _conn(timeout, base=None):
+    u = urllib.parse.urlparse(base or api_base())
     cls = http.client.HTTPSConnection if u.scheme == "https" else http.client.HTTPConnection
     return cls(u.netloc, timeout=timeout), (u.path.rstrip("/") or "")
+
+
+def api_base() -> str:
+    return (get_setting("api_base") or API_BASE).strip().rstrip("/")
 
 
 def clean_key(k) -> str:
@@ -529,10 +533,10 @@ def upstream_error(resp) -> str:
     return f"API error {resp.status}: {msg[:400]}{hint}"
 
 
-def detect_models(key: str):
+def detect_models(key: str, base: str = None):
     """Ask Anthropic which models this key can use. Returns (models, error)."""
     try:
-        conn, prefix = _conn(25)
+        conn, prefix = _conn(25, base)
         conn.request("GET", prefix + "/v1/models?limit=1000", headers={"x-api-key": clean_key(key), "authorization": "Bearer " + clean_key(key), "anthropic-version": "2023-06-01"})
         resp = conn.getresponse()
         raw = resp.read().decode("utf-8", "replace")
@@ -545,7 +549,7 @@ def detect_models(key: str):
         j = {}
     if resp.status == 401:
         why = (j.get("error") or {}).get("message", "") if isinstance(j.get("error"), dict) else str(j.get("error", ""))[:200]
-        where = API_BASE if API_BASE != "https://api.anthropic.com" else "Anthropic"
+        where = (base or api_base()) if (base or api_base()) != "https://api.anthropic.com" else "Anthropic"
         stars = " The key contains '*', it looks cut off." if "*" in key else ""
         return None, f"{where} rejected this key (401){': ' + why if why else ''}.{stars} Check it and paste again."
     if resp.status == 403:
@@ -801,6 +805,7 @@ def me_payload(authed: bool):
             "default": default_model(table),
             "budget": budget(),
             "has_key": bool(api_key()),
+            "api_base": api_base(),
             "detected": detected,
             "styles": [{"id": k, "label": v[0]} for k, v in STYLES.items()],
         })
@@ -1146,12 +1151,17 @@ class Handler(BaseHTTPRequestHandler):
         if p == "/api/settings/key":
             if not rate_ok("key:" + self.ip(), 10, 60):
                 return self.err(429, "Too many attempts. Wait a minute.")
-            key = str(body.get("key", "")).strip()
+            key = clean_key(body.get("key", ""))
             if not key.startswith("sk-"):
                 return self.err(400, "That does not look like an API key (it should start with sk-).")
-            models, e = detect_models(key)
+            base = str(body.get("base", "")).strip().rstrip("/")
+            if base and not re.match(r"^https?://[^\s/]+(/\S*)?$", base):
+                return self.err(400, "The API base URL must look like https://host.")
+            models, e = detect_models(key, base or None)
             if e:
                 return self.err(400, e)
+            if "base" in body:
+                set_setting("api_base", base)
             set_setting("api_key", key)
             save_models(models)
             return self.send_json(200, settings_payload())

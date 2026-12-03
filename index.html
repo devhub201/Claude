@@ -1124,7 +1124,7 @@ const PANES = {
     }).join("");
     return '<section class="set"><div class="status"><span class="dot ' + (s.has_key ? "ok" : "off") + '"></span><div><b>' + (s.has_key ? "Connected" : "No API key") + '</b><span class="hint" style="margin:0">' +
       (s.has_key ? (s.key_hint.includes("…") ? esc(s.key_hint) + " · " : "") + (s.key_source === "env" ? "from the server environment" : "saved in this app") : "Paste a key below to start chatting.") + "</span></div></div>" +
-      '<div class="inl"><input class="field" id="kIn" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="sk-ant-…" aria-label="API key"><button class="btn" data-do="saveKey">Save and detect</button></div>' +
+      '<div class="inl"><input class="field" id="baseIn" type="url" autocapitalize="off" spellcheck="false" value="' + esc(s.api_base || "") + '" placeholder="https://api.anthropic.com" aria-label="API base URL" style="margin-bottom:8px"></div><div class="inl"><input class="field" id="kIn" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="sk-ant-…" aria-label="API key"><button class="btn" data-do="saveKey">Save and detect</button></div>' +
       (s.has_key ? '<div class="inl end"><button class="btn ghost" data-do="testKey">Test connection</button>' + (s.key_source === "app" ? '<button class="btn ghost" data-do="rmKey" style="color:var(--danger)">Remove key</button>' : "") + "</div>" : "") +
       '<span class="hint" style="margin:12px 0 0">The key stays on this server and is never sent back to the browser.</span></section>' +
       '<section class="set"><h3>Detected models</h3>' +
@@ -1175,7 +1175,7 @@ const ACTIONS = {
   async saveKey(btn) {
     const key = $("#kIn").value.trim(); if (!key) return toast("Paste your API key first.");
     btn.disabled = true; btn.textContent = "Checking…";
-    try { const s = await api("POST", "/api/settings/key", { key }); toast("Key saved. Found " + s.models.length + " models."); rerender(s); refreshMe(); }
+    try { const s = await api("POST", "/api/settings/key", { key, base: ($("#baseIn") ? $("#baseIn").value.trim() : "") }); toast("Key saved. Found " + s.models.length + " models."); rerender(s); refreshMe(); }
     catch (e) { toast(e.message); btn.disabled = false; btn.textContent = "Save and detect"; }
   },
   async testKey(btn) { btn.disabled = true; try { const s = await api("POST", "/api/settings/key/test", {}); toast("Connected. " + s.models.length + " models available."); rerender(s); refreshMe(); } catch (e) { toast(e.message); btn.disabled = false; } },
