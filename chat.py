@@ -902,6 +902,8 @@ class Handler(BaseHTTPRequestHandler):
             except FileNotFoundError:
                 self.err(500, "index.html is missing next to chat.py")
             return
+        if p in ("/favicon.png", "/favicon.ico") and (STATIC / "favicon.png").is_file():
+            return self.send_bytes(200, (STATIC / "favicon.png").read_bytes(), "image/png")
         if p in ("/favicon.svg", "/favicon.ico"):
             return self.send_bytes(200, FAVICON.encode(), "image/svg+xml")
         if p == "/manifest.webmanifest":
