@@ -12,7 +12,7 @@ Opus, Sonnet and Haiku in the model picker. Everything else is in Settings.
 Optional environment variables (or a .env file next to this script):
   CHAT_HOST   default 127.0.0.1        CHAT_PORT   default 8090
   CHAT_DATA   data folder (default ./data)
-  CHAT_API_BASE   API base URL (default https://api.anthropic.com)
+  CHAT_API_BASE   API base URL (default https://api.anthropic.com; ANTHROPIC_BASE_URL also works)
   CHAT_API_KEY / CHAT_PASSWORD   only used until you save them in the page
 """
 import base64
@@ -58,7 +58,7 @@ ENV_KEY = env("CHAT_API_KEY") or env("ANTHROPIC_API_KEY")
 ENV_PASSWORD = env("CHAT_PASSWORD")
 HOST = env("CHAT_HOST", "127.0.0.1")
 PORT = int(env("CHAT_PORT", "8090"))
-API_BASE = env("CHAT_API_BASE", "https://api.anthropic.com").rstrip("/")
+API_BASE = (env("CHAT_API_BASE") or env("ANTHROPIC_BASE_URL") or "https://api.anthropic.com").rstrip("/")
 ENV_MODEL = env("CHAT_MODEL", "claude-sonnet-5-5")
 ENV_BUDGET = int(env("CHAT_BUDGET", "50000000"))
 DATA = Path(env("CHAT_DATA", str(HERE / "data")))
