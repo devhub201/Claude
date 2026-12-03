@@ -36,6 +36,22 @@ For a permanent address, add a public hostname for http://localhost:8090 in your
   (budget, last 14 days, per model, export or delete everything), Security (password,
   sign out everywhere)
 
+## New in v3
+
+- **Attachments:** paste, drag in or pick images (PNG, JPG, GIF, WebP, 5 MB), PDFs (9 MB) and text or code files
+  (400 KB). Up to 8 per message. If a reply fails, your files stay attached so you can resend.
+- **Artifacts:** when Claude writes a web page, diagram (Mermaid), SVG, document or full script, it opens in a side
+  panel with Preview and Code, Copy, Download and versions. Web pages run in a sandbox with no network and no access
+  to this app (see /artifact-frame).
+- **Think:** extended thinking with a budget you set in Settings. The reasoning shows in a collapsible block.
+- **Web search:** Anthropic's search tool. Searched queries and source links appear under the reply. It needs web search
+  to be enabled for your API organization in the Anthropic console, and search calls are billed separately.
+- **Projects:** shared instructions and reference files for a group of chats.
+- **Memory:** short facts sent with every chat. Add them with `/remember ...`, the Remember button under a reply, or
+  the Memory page. Switch memory off at any time. Keys, card numbers and passwords are refused.
+- **Styles:** Normal, Concise, Explanatory, Formal and Learning, per chat.
+- Test the UI in a real browser (no tokens spent): `python3 tests/ui_v3.py /tmp`
+
 ## Notes
 
 - The API key is stored in data/chat.db on this server and is never sent back to the

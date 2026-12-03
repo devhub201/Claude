@@ -207,7 +207,7 @@ dialog p{margin:0 0 14px;color:var(--muted)}
 .swatch i{width:34px;height:34px;border-radius:50%;box-shadow:0 4px 14px rgba(0,0,0,.3)}
 .swatch:hover{background:var(--hover)}
 .swatch[aria-pressed="true"]{border-color:var(--acc1);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc1) 22%,transparent)}
-.toast{position:fixed;left:0;right:0;margin:0 auto;width:max-content;bottom:calc(100px + env(safe-area-inset-bottom));background:var(--solid);color:var(--ink);border:1px solid var(--line);padding:11px 18px;border-radius:14px;max-width:min(92vw,520px);z-index:50;font-size:.92rem;box-shadow:0 14px 40px rgba(0,0,0,.4);animation:rise .22s var(--ease) both}
+.toast{position:fixed;left:0;right:0;margin:0 auto;width:max-content;bottom:calc(168px + env(safe-area-inset-bottom));background:var(--solid);color:var(--ink);border:1px solid var(--line);padding:11px 18px;border-radius:14px;max-width:min(92vw,520px);z-index:50;font-size:.92rem;box-shadow:0 14px 40px rgba(0,0,0,.4);animation:rise .22s var(--ease) both}
 .scrim{position:fixed;inset:0;background:rgba(4,2,8,.55);z-index:30;opacity:0;pointer-events:none;transition:opacity .22s;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
 #jump{position:absolute;left:50%;bottom:calc(116px + env(safe-area-inset-bottom));transform:translateX(-50%);width:40px;height:40px;border-radius:50%;background:var(--solid);border:1px solid var(--line);box-shadow:0 8px 24px rgba(0,0,0,.35);display:grid;place-items:center;z-index:10;color:var(--muted)}
 #jump:hover{color:var(--ink);border-color:var(--acc1)}
@@ -294,6 +294,68 @@ dialog textarea.field{margin-top:8px;resize:vertical;font-family:inherit;line-he
   .set.head{flex-direction:column;align-items:flex-start}
   .pcard{flex-direction:column}.pact{justify-content:flex-start}
 }
+
+#art .code .bar button{display:none}
+/* ---- v3: attachments, tools, thinking, sources, artifacts, projects ---- */
+.tools{max-width:var(--col);margin:0 auto 8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tchip{display:inline-flex;align-items:center;gap:7px;padding:7px 13px;border-radius:999px;border:1px solid var(--line);background:var(--panel);font-size:.86rem;color:var(--muted);max-width:100%;white-space:nowrap}
+.tchip svg{flex:none}.tchip span{overflow:hidden;text-overflow:ellipsis}
+.tchip:hover{color:var(--ink);border-color:color-mix(in srgb,var(--acc1) 55%,transparent)}
+.tchip[aria-pressed="true"]{color:var(--ink);background:color-mix(in srgb,var(--acc1) 18%,transparent);border-color:var(--acc1)}
+#attach{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;flex:none;color:var(--muted);margin-left:-8px}
+#attach:hover{background:var(--hover);color:var(--ink)}
+#atts{max-width:var(--col);margin:0 auto 8px;display:flex;gap:8px;flex-wrap:wrap}
+.att{display:flex;align-items:center;gap:9px;padding:6px 8px 6px 6px;border-radius:14px;background:var(--panel);border:1px solid var(--line);max-width:230px;font-size:.84rem}
+.att img,.att .ft{width:38px;height:38px;border-radius:9px;object-fit:cover;flex:none;background:var(--hover);display:grid;place-items:center;font-size:.66rem;font-weight:700;color:var(--muted)}
+.att .nm{min-width:0;display:flex;flex-direction:column}.att .nm b{font-weight:550;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.att .nm small{color:var(--muted)}
+.att button{width:26px;height:26px;border-radius:50%;color:var(--muted);flex:none}.att button:hover{background:var(--hover);color:var(--ink)}
+.att.up{opacity:.65}
+.msg.user{flex-direction:column;align-items:flex-end;gap:6px}
+.uatts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;max-width:86%}
+.uatts a{display:flex;align-items:center;gap:8px;padding:6px 10px 6px 6px;border-radius:14px;background:var(--panel);border:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:.84rem;max-width:220px}
+.uatts img{max-height:150px;max-width:220px;border-radius:12px;display:block}.uatts a.img{padding:0;border:0;background:none}
+.uatts .ft{width:34px;height:34px;border-radius:9px;background:var(--hover);display:grid;place-items:center;font-size:.64rem;font-weight:700;color:var(--muted);flex:none}
+.uatts .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.drop .box{border-color:var(--acc1);box-shadow:0 0 0 4px color-mix(in srgb,var(--acc1) 24%,transparent)}
+details.think{margin:2px 0 10px;border:1px solid var(--line);border-radius:14px;background:var(--hover);font-size:.9rem}
+details.think summary{cursor:pointer;padding:9px 14px;color:var(--muted);list-style:none;display:flex;align-items:center;gap:8px}
+details.think summary::-webkit-details-marker{display:none}
+details.think summary::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--grad)}
+details.think.live summary::before{animation:breathe 1.2s ease-in-out infinite}
+details.think .tb{padding:2px 14px 12px;color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere;max-height:320px;overflow-y:auto;line-height:1.55}
+.srch{display:flex;gap:8px;align-items:center;margin:2px 0 8px;color:var(--muted);font-size:.88rem}
+.srch .orb{--s:9px}
+.src{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.src a{display:inline-flex;gap:6px;align-items:center;max-width:100%;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);text-decoration:none;font-size:.82rem}
+.src a span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:240px}
+.src a:hover{border-color:var(--acc1)}
+.src .lbl{width:100%;color:var(--muted);font-size:.8rem}
+.acard{display:flex;align-items:center;gap:12px;width:100%;max-width:440px;margin:12px 0;padding:12px 14px;border-radius:16px;background:var(--panel);border:1px solid var(--line);text-align:left}
+.acard:hover{border-color:var(--acc1);transform:translateY(-1px)}
+.acard .ai{width:40px;height:40px;border-radius:12px;background:var(--grad);color:var(--on-acc);display:grid;place-items:center;flex:none}
+.acard b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.acard small{color:var(--muted)}
+.acard .tx{min-width:0}
+#art{display:none;flex-direction:column;width:min(48vw,760px);flex:none;border-left:1px solid var(--line);background:var(--solid);position:relative;z-index:2;min-height:0}
+body.artopen #art{display:flex}
+#art .ah{display:flex;align-items:center;gap:8px;padding:10px 12px;padding-top:calc(10px + env(safe-area-inset-top));border-bottom:1px solid var(--line);flex-wrap:wrap}
+#art .at{flex:1;min-width:120px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#art .seg{display:flex;border:1px solid var(--line);border-radius:11px;overflow:hidden}
+#art .seg button{padding:7px 13px;font-size:.86rem;color:var(--muted)}#art .seg button[aria-pressed="true"]{background:var(--grad);color:var(--on-acc);font-weight:650}
+#art .ib{padding:7px 12px;border-radius:10px;border:1px solid var(--line);font-size:.86rem;color:var(--muted)}#art .ib:hover{color:var(--ink);background:var(--hover)}
+#art select{max-width:96px;padding:6px 8px;border-radius:10px;border:1px solid var(--line);background:var(--solid);font-size:.86rem}
+#art .abody{flex:1;min-height:0;overflow:auto;background:var(--bg)}
+#art iframe{width:100%;height:100%;border:0;background:#fff;display:block}
+#art .abody .pad{padding:16px 18px}
+#art .abody .code{margin:0;border-radius:0;border:0;min-height:100%}
+@media (max-width:899px){#art{position:fixed;inset:0;width:auto;z-index:45;border-left:0}}
+.pbadge{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;background:color-mix(in srgb,var(--acc1) 14%,transparent);border:1px solid color-mix(in srgb,var(--acc1) 35%,transparent);font-size:.78rem;color:var(--ink);margin-left:8px;font-weight:500;vertical-align:1px;max-width:40%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .pt2{font-size:.7rem;color:var(--muted);margin-left:6px}
+.frow{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}.frow:first-of-type{border-top:0}
+.frow .fn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.frow small{color:var(--muted)}
+.mem{display:flex;align-items:flex-start;gap:12px;padding:12px 0;border-top:1px solid var(--line)}.mem:first-of-type{border-top:0}
+.mem p{margin:0;flex:1;overflow-wrap:anywhere}
+.linkrow{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line);color:var(--ink);text-decoration:none;text-align:left;width:100%}
+.linkrow:first-of-type{border-top:0}.linkrow span:first-child{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.linkrow small{color:var(--muted)}
 </style>
 </head>
 <body>
@@ -328,7 +390,7 @@ dialog textarea.field{margin-top:8px;resize:vertical;font-family:inherit;line-he
     <button class="new" id="newChat"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>New chat</button>
     <div class="search"><input id="q" type="search" placeholder="Search chats" aria-label="Search chats"></div>
     <div id="list"></div>
-    <div class="side-foot"><button data-nav="prompts"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14v16l-7-4-7 4z"/></svg>Prompts</button><button data-nav="settings"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5h0a1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</button></div>
+    <div class="side-foot"><button data-nav="projects"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Projects</button><button data-nav="memory"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0-3 11.2V17h6v-2.8A6 6 0 0 0 12 3zM9.5 21h5"/></svg>Memory</button><button data-nav="prompts"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14v16l-7-4-7 4z"/></svg>Prompts</button><button data-nav="settings"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5h0a1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</button></div>
   </aside>
   <div class="scrim" id="scrim"></div>
 
@@ -344,13 +406,23 @@ dialog textarea.field{margin-top:8px;resize:vertical;font-family:inherit;line-he
     <section class="page" id="page" hidden></section>
     <div class="composer">
       <div class="keybar" id="keybar" hidden><span>No API key yet, so chatting is off.</span><button type="button">Add it in Settings</button></div>
+      <div id="atts" hidden></div>
+      <div class="tools" id="tools"></div>
       <div class="box">
+        <input type="file" id="fileIn" multiple hidden accept="image/png,image/jpeg,image/gif,image/webp,application/pdf,.txt,.md,.py,.js,.ts,.tsx,.jsx,.json,.yaml,.yml,.toml,.ini,.cfg,.conf,.env,.sh,.html,.css,.xml,.csv,.log,.sql,.java,.c,.h,.cpp,.cs,.go,.rs,.rb,.php,.kt,.swift,.lua,.sk,.properties,.gradle,.service,.mcfunction">
+        <button id="attach" type="button" aria-label="Attach files"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5l-8.6 8.6a5.5 5.5 0 0 1-7.8-7.8l8.9-8.9a3.7 3.7 0 0 1 5.2 5.2l-8.9 8.9a1.8 1.8 0 0 1-2.6-2.6l8.3-8.3"/></svg></button>
         <textarea id="input" rows="1" placeholder="Message {{NAME}}" aria-label="Message"></textarea>
         <button id="send" aria-label="Send"></button>
       </div>
       <div class="foot" id="foot"></div>
     </div>
   </main>
+  <section id="art" aria-label="Artifact">
+    <div class="ah"><button class="ib" id="artClose" aria-label="Close panel">Close</button><div class="at" id="artTitle"></div><select id="artVer" aria-label="Version" hidden></select>
+      <div class="seg" id="artSeg"><button data-av="preview" aria-pressed="true">Preview</button><button data-av="code" aria-pressed="false">Code</button></div>
+      <button class="ib" id="artCopy">Copy</button><button class="ib" id="artDl">Download</button></div>
+    <div class="abody" id="artBody"></div>
+  </section>
 </div>
 
 <dialog id="dlg"><form method="dialog" id="dlgForm"><h3 id="dlgTitle"></h3><p id="dlgText"></p><input class="field" id="dlgInput" hidden><div class="dlg-act"><button class="btn ghost" value="cancel" id="dlgNo">Cancel</button><button class="btn" value="ok" id="dlgYes">OK</button></div></form></dialog>
@@ -361,6 +433,7 @@ dialog textarea.field{margin-top:8px;resize:vertical;font-family:inherit;line-he
 "use strict";
 const $ = s => document.querySelector(s);
 const state = { models: [], budget: 0, model: null, default: null, name: "{{NAME}}", hasKey: true, view: "chat", tab: "general", settings: null, prompts: [], fs: 16, enterSends: true, chatId: null, chats: [], msgs: [], busy: false, ctrl: null, filter: "" };
+Object.assign(state, { atts: [], think: false, search: false, style: "normal", styles: [], projectId: null, projects: [], panel: null });
 const SEND_ICON = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';
 const STOP_ICON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="5" width="14" height="14" rx="3"/></svg>';
 const coarse = matchMedia("(pointer:coarse)").matches;
@@ -435,7 +508,31 @@ function blocks(text) {
   }
   return out.join("");
 }
-function md(text) {
+const ART_RE = /<artifact\s+([^>]*)>([\s\S]*?)(<\/artifact>|$)/g;
+const ART_TYPES = { html: "Web page", svg: "Image", mermaid: "Diagram", markdown: "Document", code: "Code" };
+function parseArt(text) {
+  const list = []; let out = "", last = 0, m; ART_RE.lastIndex = 0;
+  while ((m = ART_RE.exec(text))) {
+    const at = {}; m[1].replace(/(\w+)="([^"]*)"/g, (_, k, v) => { at[k] = v; });
+    const type = ART_TYPES[at.type] ? at.type : "code";
+    let code = m[2].replace(/^\s*\n/, "").replace(/\s+$/, "");
+    code = code.replace(/^```[\w-]*\n([\s\S]*?)\n```$/, "$1");
+    list.push({ id: at.id || "artifact-" + (list.length + 1), type, title: at.title || "Untitled", lang: at.language || "", code, closed: m[3] !== "" });
+    out += text.slice(last, m.index) + "\n\n\u0001" + (list.length - 1) + "\u0001\n\n"; last = ART_RE.lastIndex;
+    if (m[3] === "") break;
+  }
+  return { text: out + text.slice(last), list };
+}
+const ART_ICON = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 9l-4 3 4 3M16 9l4 3-4 3M13.5 6l-3 12"/></svg>';
+function md(text, mi) {
+  if (text.indexOf("<artifact") < 0) return mdPlain(text);
+  const pa = parseArt(text);
+  return mdPlain(pa.text).replace(/<p>\u0001(\d+)\u0001<\/p>/g, (_, n) => {
+    const a = pa.list[+n]; if (!a) return "";
+    return '<button class="acard" data-art="' + n + '" data-mi="' + (mi === undefined ? "live" : mi) + '"><span class="ai">' + ART_ICON + '</span><span class="tx"><b>' + esc(a.title) + "</b><small>" + (a.closed ? ART_TYPES[a.type] + (a.lang ? " · " + esc(a.lang) : "") : "Writing...") + "</small></span></button>";
+  });
+}
+function mdPlain(text) {
   const parts = [], re = /```([^\n`]*)\n([\s\S]*?)(```|$)/g;
   let last = 0, m;
   while ((m = re.exec(text))) {
@@ -457,24 +554,47 @@ function greeting() { const h = new Date().getHours(); return h < 5 ? "Still up?
 function heroHTML() {
   return '<div class="hero"><div class="bigorb"><span class="orb"></span></div><h2>' + greeting() + '</h2><p>What are we working on?</p><div class="cards">' + '<button class="card" data-start="' + esc('Help me debug an error. I will paste the logs in my next message.') + '"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 8h8v6a4 4 0 0 1-8 0V8zM9 4l1.5 2M15 4l-1.5 2M4 12h4M16 12h4M5 18l3-2M19 18l-3-2"/></svg></span><div><b>Debug an error</b><span>Paste logs, get the fix</span></div></button>' + '<button class="card" data-start="' + esc('Write a discord.py cog with slash commands and a clear structure.') + '"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/></svg></span><div><b>Write a Discord bot cog</b><span>discord.py with slash commands</span></div></button>' + '<button class="card" data-start="' + esc('Help me design VPS hosting plans with pricing and resource limits.') + '"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5 9-5zM3 13l9 5 9-5M3 17.5l9 5 9-5"/></svg></span><div><b>Design hosting plans</b><span>Pricing, RAM, CPU and disk</span></div></button>' + '<button class="card" data-start="' + esc('Explain a technical topic to me step by step in simple words. Ask me which topic.') + '"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg></span><div><b>Explain something</b><span>Simple, step by step</span></div></button>' + "</div></div>";
 }
-function userEl(text, fresh) { const d = document.createElement("div"); d.className = "msg user" + (fresh ? " rise" : ""); const b = document.createElement("div"); b.className = "bub"; b.textContent = text; d.appendChild(b); return d; }
+const extOf = n => ((n.split(".").pop() || "file").slice(0, 4)).toUpperCase();
+function userEl(text, fresh, atts) {
+  const d = document.createElement("div"); d.className = "msg user" + (fresh ? " rise" : "");
+  if (atts && atts.length) {
+    const w = document.createElement("div"); w.className = "uatts";
+    w.innerHTML = atts.map(a => a.kind === "image"
+      ? '<a class="img" href="/api/attachments/' + a.id + '" target="_blank" rel="noopener noreferrer"><img alt="' + esc(a.name) + '" src="/api/attachments/' + a.id + '"></a>'
+      : '<a href="/api/attachments/' + a.id + '" target="_blank" rel="noopener noreferrer"><span class="ft">' + (a.kind === "pdf" ? "PDF" : esc(extOf(a.name))) + '</span><span class="n">' + esc(a.name) + "</span></a>").join("");
+    d.appendChild(w);
+  }
+  if (text) { const b = document.createElement("div"); b.className = "bub"; b.textContent = text; d.appendChild(b); }
+  return d;
+}
 function botEl(text, opts = {}) {
   const d = document.createElement("div"); d.className = "msg bot" + (opts.live ? " rise" : "");
-  d.innerHTML = '<span class="orb' + (opts.live ? " live" : "") + '"></span><div class="body"><div class="prose"></div><div class="extra"></div></div>';
-  d.querySelector(".prose").innerHTML = text ? md(text) : (opts.live ? '<span class="thinking" aria-label="Thinking"><i></i><i></i><i></i></span>' : "");
+  d.innerHTML = '<span class="orb' + (opts.live ? " live" : "") + '"></span><div class="body"><div class="pre"></div><div class="prose"></div><div class="src"></div><div class="extra"></div></div>';
+  d.querySelector(".prose").innerHTML = text ? md(text, opts.mi) : (opts.live ? '<span class="thinking" aria-label="Thinking"><i></i><i></i><i></i></span>' : "");
+  decorate(d, opts.extra || {}, !!opts.live);
   return d;
+}
+function decorate(el, ex, live) {
+  const pre = el.querySelector(".pre");
+  let h = "";
+  if (ex.thinking || live && state.think) h += '<details class="think' + (live ? " live" : "") + '"' + (live ? " open" : "") + "><summary>" + (live ? "Thinking..." : "Thought process") + '</summary><div class="tb">' + esc(ex.thinking || "") + "</div></details>";
+  if (live && ex.query) h += '<div class="srch"><span class="orb live"></span>Searching the web' + (ex.query ? ": " + esc(ex.query) : "") + "</div>";
+  else if (!live && ex.queries && ex.queries.length) h += '<div class="srch">Searched: ' + ex.queries.map(esc).join(" · ") + "</div>";
+  pre.innerHTML = h;
+  const src = el.querySelector(".src");
+  src.innerHTML = ex.sources && ex.sources.length ? '<div class="lbl">Sources</div>' + ex.sources.map(x => '<a href="' + esc(x.url) + '" target="_blank" rel="noopener noreferrer" title="' + esc(x.url) + '"><span>' + esc(x.title) + "</span></a>").join("") : "";
 }
 function addActions(el, cut, isLast) {
   const ex = el.querySelector(".extra");
   ex.innerHTML = (cut ? '<div class="note">Reply was cut short.</div>' : "") +
-    '<div class="acts"><button data-copy-msg>Copy</button>' + (isLast ? '<button data-regen>Regenerate</button>' : "") + "</div>";
+    '<div class="acts"><button data-copy-msg>Copy</button><button data-remember>Remember</button>' + (isLast ? '<button data-regen>Regenerate</button>' : "") + "</div>";
 }
 function renderThread() {
   col.innerHTML = "";
   if (!state.msgs.length) { col.innerHTML = heroHTML(); return; }
   state.msgs.forEach((m, i) => {
-    if (m.role === "user") col.appendChild(userEl(m.content));
-    else { const e = botEl(m.content); e.dataset.i = i; addActions(e, m.cut, i === state.msgs.length - 1); col.appendChild(e); }
+    if (m.role === "user") col.appendChild(userEl(m.content, false, m.attachments));
+    else { const e = botEl(m.content, { mi: i, extra: m.extra }); e.dataset.i = i; addActions(e, m.cut, i === state.msgs.length - 1); col.appendChild(e); }
   });
   toBottom();
 }
@@ -484,7 +604,7 @@ function setBusy(b) {
   $("#send").setAttribute("aria-label", b ? "Stop" : "Send");
   updateSend();
 }
-function updateSend() { $("#send").disabled = !state.busy && !$("#input").value.trim(); }
+function updateSend() { $("#send").disabled = !state.busy && !$("#input").value.trim() && !state.atts.length || (!state.busy && state.atts.some(a => a.up)); }
 
 /* ---------- chats list ---------- */
 function groupName(ts) {
@@ -500,17 +620,20 @@ function renderList() {
   for (const c of rows) {
     const gn = groupName(c.updated);
     if (gn !== g) { g = gn; html += '<div class="grp">' + gn + "</div>"; }
-    html += '<div class="row' + (c.id === state.chatId ? " on" : "") + '" data-id="' + c.id + '"><button class="t" data-open>' + esc(c.title) + '</button><button class="more" data-more aria-label="Chat options">⋯</button></div>';
+    html += '<div class="row' + (c.id === state.chatId ? " on" : "") + '" data-id="' + c.id + '"><button class="t" data-open>' + esc(c.title) + (c.project_id && projName(c.project_id) ? '<span class="pt2">' + esc(projName(c.project_id)) + "</span>" : "") + '</button><button class="more" data-more aria-label="Chat options">⋯</button></div>';
   }
   box.innerHTML = html;
 }
-async function loadChats() { state.chats = (await api("GET", "/api/chats")).chats; renderList(); }
+const projName = id => { const p = state.projects.find(x => x.id === id); return p ? p.name : ""; };
+async function loadProjects() { try { state.projects = (await api("GET", "/api/projects")).projects; } catch (_) {} }
+async function loadChats() { await loadProjects(); state.chats = (await api("GET", "/api/chats")).chats; renderList(); }
 async function openChat(id) {
   setView("chat");
   col.innerHTML = '<div class="skel"><i style="width:55%"></i><i style="width:92%"></i><i style="width:78%"></i><i style="width:40%"></i></div>';
   try {
     const j = await api("GET", "/api/chats/" + id);
     state.chatId = id; state.msgs = j.messages; state.model = j.chat.model;
+    state.projectId = j.chat.project_id || null; state.style = j.chat.style || "normal"; closeArt(); renderTools();
     $("#title").textContent = j.chat.title; renderModel(); renderThread(); renderList(); closeDrawer();
     history.replaceState(null, "", "#c" + id);
   } catch (e) { toast(e.message); }
@@ -519,6 +642,7 @@ function newChat() {
   if (state.busy) return;
   setView("chat"); state.model = state.default || state.model; renderModel();
   state.chatId = null; state.msgs = []; $("#title").textContent = "New chat";
+  state.projectId = null; state.style = "normal"; state.atts = []; renderAtts(); closeArt(); renderTools();
   renderThread(); renderList(); closeDrawer(); history.replaceState(null, "", location.pathname); $("#input").focus();
 }
 
@@ -561,32 +685,50 @@ function resetPop() { const p = $("#pop"); p.hidden = true; p.style.cssText = ""
 async function send(textArg, regen = false) {
   if (state.busy) return;
   const input = $("#input"), text = regen ? null : (textArg ?? input.value).trim();
-  if (!regen && !text) return;
+  const atts = regen ? [] : state.atts.slice();
+  if (!regen && !text && !atts.length) return;
+  if (atts.some(a => a.up)) return toast("Wait for the files to finish uploading.");
+  const rm = !regen && text.match(/^\/remember(?:\s+([\s\S]*))?$/i);
+  if (rm) {
+    if (!rm[1] || !rm[1].trim()) return toast("Write what to remember, for example /remember I use Termius on my phone.");
+    try { const r = await api("POST", "/api/memory", { text: rm[1] }); input.value = ""; input.style.height = "auto"; updateSend(); toast(r.duplicate ? "Already in memory." : "Saved to memory."); } catch (e) { toast(e.message); }
+    return;
+  }
   setBusy(true);
   try {
     if (!state.chatId) {
-      const c = await api("POST", "/api/chats", { model: state.model });
-      state.chatId = c.id; state.chats.unshift({ id: c.id, title: "New chat", model: c.model, updated: Date.now() / 1000 });
+      const c = await api("POST", "/api/chats", { model: state.model, project_id: state.projectId, style: state.style });
+      state.chatId = c.id; state.chats.unshift({ id: c.id, title: "New chat", model: c.model, updated: Date.now() / 1000, project_id: c.project_id });
       history.replaceState(null, "", "#c" + c.id);
     }
     if (col.querySelector(".hero")) col.innerHTML = "";
     if (regen) {
+      closeArt();
       const bots = col.querySelectorAll(".msg.bot"); if (bots.length) bots[bots.length - 1].remove();
       if (state.msgs.length && state.msgs[state.msgs.length - 1].role === "assistant") state.msgs.pop();
     } else {
-      col.appendChild(userEl(text, true)); state.msgs.push({ role: "user", content: text });
+      col.appendChild(userEl(text, true, atts)); state.msgs.push({ role: "user", content: text, attachments: atts.map(a => ({ id: a.id, name: a.name, kind: a.kind, size: a.size })) });
       input.value = ""; input.style.height = "auto";
     }
     document.querySelectorAll(".acts").forEach(a => a.remove());
-    const bot = botEl("", { live: true }); col.appendChild(bot); toBottom();
+    const bot = botEl("", { live: true, extra: {} }); col.appendChild(bot); toBottom();
+    const live = { thinking: "", sources: [], query: "", queries: [] };
+    const paintExtra = () => { decorate(bot, live, true); };
     const prose = bot.querySelector(".prose"), orb = bot.querySelector(".orb");
     prose.classList.add("streaming"); if (!regen && navigator.vibrate) navigator.vibrate(8);
-    let buf = "", raf = 0, failed = null, doneInfo = null;
-    const paint = () => { raf = 0; const stick = nearBottom(); prose.innerHTML = md(buf); if (stick) toBottom(); };
+    let buf = "", raf = 0, failed = null, doneInfo = null, openedArt = new Set();
+    const paint = () => {
+      raf = 0; const stick = nearBottom(); prose.innerHTML = md(buf);
+      const pa = buf.indexOf("<artifact") >= 0 ? parseArt(buf) : null;
+      state.liveBuf = buf;
+      if (pa) pa.list.forEach((a, k) => { if (a.closed && !openedArt.has(k)) { openedArt.add(k); showArtifactLive(k); } });
+      if (state.panel && state.panel.mi === "live") { const cur = pa && pa.list[state.panel.k]; if (cur && !cur.closed) renderArt(); }
+      if (stick) toBottom();
+    };
 
     state.ctrl = new AbortController();
     const url = "/api/chats/" + state.chatId + (regen ? "/regenerate" : "/messages");
-    const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json", "X-Chat": "1" }, body: JSON.stringify(regen ? { model: state.model } : { content: text, model: state.model }), signal: state.ctrl.signal })
+    const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json", "X-Chat": "1" }, body: JSON.stringify(regen ? { model: state.model, thinking: state.think, search: state.search, style: state.style } : { content: text, model: state.model, thinking: state.think, search: state.search, style: state.style, attachments: atts.map(a => a.id) }), signal: state.ctrl.signal })
       .catch(e => { if (e.name === "AbortError") return null; throw e; });
     if (res && !res.ok) {
       let msg = "Request failed (" + res.status + ")"; try { msg = (await res.json()).error || msg; } catch (_) {}
@@ -606,6 +748,10 @@ async function send(textArg, regen = false) {
             if (!chunk.startsWith("data:")) continue;
             let ev; try { ev = JSON.parse(chunk.slice(5)); } catch (_) { continue; }
             if (ev.t) { buf += ev.t; if (!raf) raf = requestAnimationFrame(paint); }
+            if (ev.th) { live.thinking += ev.th; const tb = bot.querySelector("details.think .tb"); if (tb) { tb.textContent = live.thinking; tb.scrollTop = tb.scrollHeight; } else paintExtra(); }
+            if (ev.searching !== undefined) { live.query = ev.searching; if (ev.searching && !live.queries.includes(ev.searching)) live.queries.push(ev.searching); paintExtra(); }
+            if (ev.sources) { live.sources = live.sources.concat(ev.sources); live.query = ""; paintExtra(); }
+            if (ev.search_error) toast("Web search failed: " + ev.search_error);
             if (ev.error) failed = ev.error;
             if (ev.done) doneInfo = ev;
             if (ev.title) { $("#title").textContent = ev.title; const c = state.chats.find(x => x.id === state.chatId); if (c) c.title = ev.title; }
@@ -613,9 +759,16 @@ async function send(textArg, regen = false) {
         }
       } catch (e) { if (e.name !== "AbortError") failed = "Connection lost while streaming."; }
     }
-    if (raf) cancelAnimationFrame(raf); prose.classList.remove("streaming"); prose.innerHTML = md(buf); orb.classList.remove("live");
+    if (raf) cancelAnimationFrame(raf); prose.classList.remove("streaming"); orb.classList.remove("live");
     const stopped = !res || (!doneInfo && !failed);
-    if (buf.trim()) { state.msgs.push({ role: "assistant", content: buf, cut: !!(stopped || failed || (doneInfo && doneInfo.cut)) }); bot.dataset.i = state.msgs.length - 1; addActions(bot, stopped || failed || (doneInfo && doneInfo.cut), true); }
+    if (buf.trim()) {
+      const extra = {}; if (live.thinking) extra.thinking = live.thinking; if (live.sources.length) extra.sources = live.sources; if (live.queries.length) extra.queries = live.queries;
+      state.msgs.push({ role: "assistant", content: buf, cut: !!(stopped || failed || (doneInfo && doneInfo.cut)), extra });
+      const mi = state.msgs.length - 1; bot.dataset.i = mi; prose.innerHTML = md(buf, mi); decorate(bot, extra, false);
+      if (!regen) { state.atts = []; renderAtts(); }
+      addActions(bot, stopped || failed || (doneInfo && doneInfo.cut), true);
+      if (state.panel && state.panel.mi === "live") { state.panel.mi = mi; renderArt(); }
+    }
     else { bot.remove(); if (!regen) { col.lastElementChild && col.lastElementChild.remove(); const u = state.msgs.pop(); if (u) { input.value = u.content; updateSend(); } } }
     if (failed) { const n = document.createElement("div"); n.className = "note bad"; n.textContent = failed; (bot.querySelector(".extra") || col).appendChild(n); }
     if (stopped && buf.trim()) { const n = bot.querySelector(".note"); if (n) n.textContent = "Stopped."; }
@@ -644,8 +797,9 @@ async function boot() {
   state.models = me.models; state.default = me.default; state.hasKey = me.has_key; state.budget = me.budget;
   state.model = state.models.some(m => m.id === state.model) ? state.model : me.default;
   $("#login").hidden = true; $("#setup").hidden = true; $("#app").hidden = false;
-  applyPrefs(); setBusy(false); renderModel(); renderThread(); $("#keybar").hidden = state.hasKey;
-  await loadChats().catch(e => toast(e.message));
+  state.styles = me.styles || [];
+  applyPrefs(); setBusy(false); renderModel(); renderThread(); renderTools(); renderAtts(); $("#keybar").hidden = state.hasKey;
+  await loadChats().catch(e => toast(e.message)); renderTools();
   refreshFoot(); route();
 }
 
@@ -664,10 +818,12 @@ $("#menu").addEventListener("click", openDrawer);
 $("#scrim").addEventListener("click", closeDrawer);
 $("#q").addEventListener("input", e => { state.filter = e.target.value; renderList(); });
 $("#modelBtn").addEventListener("click", e => { e.stopPropagation(); const wasChat = $("#pop").dataset.chat; resetPop(); togglePop(wasChat ? true : $("#pop").hidden); });
-document.addEventListener("click", e => { if (!e.target.closest("#pop") && !e.target.closest("[data-more]")) resetPop(); });
+document.addEventListener("click", e => { if (!e.target.closest("#pop") && !e.target.closest("[data-more]") && !e.target.closest("[data-tool]")) resetPop(); });
 document.addEventListener("keydown", e => { if (e.key === "Escape") { resetPop(); closeDrawer(); } });
 
 $("#pop").addEventListener("click", async e => {
+  const sb = e.target.closest("[data-style]"); if (sb) return chooseStyle(sb.dataset.style);
+  const pj = e.target.closest("[data-pj]"); if (pj) return chooseProject(pj.dataset.pj);
   const mb = e.target.closest("[data-model]");
   if (mb) { state.model = mb.dataset.model; renderModel(); resetPop(); if (state.chatId) api("PATCH", "/api/chats/" + state.chatId, { model: state.model }).catch(err => toast(err.message)); return; }
   const ab = e.target.closest("[data-act]"); if (!ab) return;
@@ -688,6 +844,16 @@ $("#list").addEventListener("click", e => {
   if (e.target.closest("[data-open]") && !state.busy) openChat(id);
 });
 col.addEventListener("click", async e => {
+  const ac = e.target.closest("[data-art]"); if (ac) { openArtifact(ac.dataset.mi === "live" ? "live" : +ac.dataset.mi, +ac.dataset.art); return; }
+  const rb = e.target.closest("[data-remember]");
+  if (rb) {
+    const m = state.msgs[+rb.closest(".msg").dataset.i]; if (!m) return;
+    const plain = m.content.replace(/<artifact[\s\S]*?(<\/artifact>|$)/g, "").replace(/```[\s\S]*?```/g, "").replace(/[#*_`>]/g, "").replace(/\s+/g, " ").trim().slice(0, 300);
+    const t = await ask({ title: "Remember this", text: "Write it as a short fact. It will be sent with every chat while memory is on. Never save passwords or keys.", input: plain, yes: "Save" });
+    if (t === null || !t.trim()) return;
+    try { const r = await api("POST", "/api/memory", { text: t }); toast(r.duplicate ? "Already in memory." : "Saved to memory."); } catch (err) { toast(err.message); }
+    return;
+  }
   const st = e.target.closest("[data-start]"); if (st) { input.value = st.dataset.start; updateSend(); send(); return; }
   const cc = e.target.closest("[data-copy-code]");
   if (cc) { const code = cc.closest(".code").querySelector("code").textContent; try { await navigator.clipboard.writeText(code); cc.textContent = "Copied"; setTimeout(() => cc.textContent = "Copy", 1400); } catch (_) { toast("Copy failed. Select the text and copy manually."); } return; }
@@ -725,6 +891,135 @@ document.addEventListener("touchend", e => {
   if (dy > 60) return;
   if (dx > 70 && tx < 24) openDrawer(); else if (dx < -70 && document.body.classList.contains("drawer")) closeDrawer();
 }, { passive: true });
+
+/* ================= v3: tools, attachments, artifacts ================= */
+const STYLE_FALLBACK = [{ id: "normal", label: "Normal" }, { id: "concise", label: "Concise" }, { id: "explanatory", label: "Explanatory" }, { id: "formal", label: "Formal" }, { id: "learning", label: "Learning" }];
+const I_THINK = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0-3 11.2V17h6v-2.8A6 6 0 0 0 12 3zM9.5 21h5"/></svg>';
+const I_SEARCH = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>';
+const I_STYLE = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h10M4 17h14"/></svg>';
+const I_FOLDER = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>';
+function styleList() { return state.styles.length ? state.styles : STYLE_FALLBACK; }
+function renderTools() {
+  const st = (styleList().find(x => x.id === state.style) || { label: "Normal" }).label, pj = projName(state.projectId);
+  $("#tools").innerHTML =
+    '<button type="button" class="tchip" data-tool="think" aria-pressed="' + state.think + '">' + I_THINK + "<span>Think</span></button>" +
+    '<button type="button" class="tchip" data-tool="search" aria-pressed="' + state.search + '">' + I_SEARCH + "<span>Web search</span></button>" +
+    '<button type="button" class="tchip" data-tool="style" aria-haspopup="menu">' + I_STYLE + "<span>" + esc(st) + "</span></button>" +
+    '<button type="button" class="tchip" data-tool="project" aria-haspopup="menu">' + I_FOLDER + "<span>" + (pj ? esc(pj) : "No project") + "</span></button>";
+}
+function popAt(anchor, html) {
+  const p = $("#pop"), r = anchor.getBoundingClientRect();
+  p.innerHTML = html; p.hidden = false; p.style.position = "fixed"; p.style.right = "auto";
+  p.style.left = Math.max(8, Math.min(r.left, innerWidth - 260)) + "px";
+  p.style.top = "auto"; p.style.bottom = Math.max(8, innerHeight - r.top + 6) + "px";
+}
+$("#tools").addEventListener("click", e => {
+  const b = e.target.closest("[data-tool]"); if (!b) return; e.stopPropagation();
+  const t = b.dataset.tool;
+  if (t === "think" || t === "search") { state[t] = !state[t]; store.set(t, state[t] ? "1" : "0"); renderTools(); if (t === "think" && state.think) toast("Thinking is on. Replies take longer and use more tokens."); return; }
+  resetPop();
+  if (t === "style") popAt(b, styleList().map(x => '<button role="menuitemradio" aria-checked="' + (x.id === state.style) + '" data-style="' + x.id + '"><span class="nm">' + esc(x.label) + '</span><span class="tick">' + (x.id === state.style ? "●" : "") + "</span></button>").join(""));
+  if (t === "project") popAt(b, '<button data-pj="">No project</button>' + state.projects.map(x => '<button data-pj="' + x.id + '"><span class="nm">' + esc(x.name) + "</span></button>").join("") + (state.projects.length ? "" : '<div class="nt" style="padding:8px 12px">No projects yet. Create one from the sidebar.</div>'));
+});
+async function chooseStyle(id) {
+  state.style = id; renderTools(); resetPop();
+  if (state.chatId) api("PATCH", "/api/chats/" + state.chatId, { style: id }).catch(err => toast(err.message));
+}
+async function chooseProject(v) {
+  const id = v === "" ? null : +v; state.projectId = id; renderTools(); resetPop();
+  if (state.chatId) {
+    try { await api("PATCH", "/api/chats/" + state.chatId, { project_id: id }); const c = state.chats.find(x => x.id === state.chatId); if (c) c.project_id = id; renderList(); toast(id ? "Chat moved to " + projName(id) + "." : "Chat removed from its project."); } catch (err) { toast(err.message); }
+  }
+}
+
+/* attachments */
+const fmtSize = n => n >= 1e6 ? (n / 1e6).toFixed(1) + " MB" : Math.max(1, Math.round(n / 1e3)) + " KB";
+function renderAtts() {
+  const box = $("#atts"); box.hidden = !state.atts.length;
+  box.innerHTML = state.atts.map((a, i) => '<div class="att' + (a.up ? " up" : "") + '">' + (a.kind === "image" ? '<img alt="" src="/api/attachments/' + a.id + '">' : '<span class="ft">' + (a.up ? "..." : a.kind === "pdf" ? "PDF" : esc(extOf(a.name))) + "</span>") +
+    '<span class="nm"><b>' + esc(a.name) + "</b><small>" + (a.up ? "Uploading..." : fmtSize(a.size)) + '</small></span><button type="button" data-rmatt="' + i + '" aria-label="Remove ' + esc(a.name) + '">✕</button></div>').join("");
+  updateSend();
+}
+const readB64 = f => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(",")[1] || ""); r.onerror = () => rej(new Error("Could not read " + f.name + ".")); r.readAsDataURL(f); });
+async function addFiles(files) {
+  for (const f of [...files]) {
+    if (state.atts.length >= 8) { toast("Up to 8 files per message."); break; }
+    const lim = f.type.startsWith("image/") ? 5e6 : f.type === "application/pdf" ? 9e6 : 4e5;
+    if (f.size > lim) { toast(f.name + " is too large. Limit: " + fmtSize(lim) + "."); continue; }
+    if (!f.size) { toast(f.name + " is empty."); continue; }
+    const tmp = { id: 0, name: f.name || "pasted-image.png", kind: "", size: f.size, up: true }; state.atts.push(tmp); renderAtts();
+    try { const r = await api("POST", "/api/upload", { name: tmp.name, data: await readB64(f) }); Object.assign(tmp, { id: r.id, name: r.name, kind: r.kind, size: r.size, up: false }); }
+    catch (e) { state.atts = state.atts.filter(x => x !== tmp); toast(tmp.name + ": " + e.message); }
+    renderAtts();
+  }
+}
+$("#attach").addEventListener("click", () => $("#fileIn").click());
+$("#fileIn").addEventListener("change", e => { addFiles(e.target.files); e.target.value = ""; });
+$("#atts").addEventListener("click", e => { const b = e.target.closest("[data-rmatt]"); if (b) { state.atts.splice(+b.dataset.rmatt, 1); renderAtts(); } });
+input.addEventListener("paste", e => { const fs = [...(e.clipboardData ? e.clipboardData.files : [])]; if (fs.length) { e.preventDefault(); addFiles(fs); } });
+const composerEl = document.querySelector(".composer");
+["dragenter", "dragover"].forEach(ev => document.addEventListener(ev, e => { if (state.view === "chat" && e.dataTransfer && [...e.dataTransfer.types].includes("Files")) { e.preventDefault(); composerEl.classList.add("drop"); } }));
+["dragleave", "drop"].forEach(ev => document.addEventListener(ev, e => { if (ev === "dragleave" && e.relatedTarget) return; composerEl.classList.remove("drop"); }));
+document.addEventListener("drop", e => { if (state.view === "chat" && e.dataTransfer && e.dataTransfer.files.length) { e.preventDefault(); addFiles(e.dataTransfer.files); } });
+
+/* artifacts panel */
+const ART_EXT = { html: "html", svg: "svg", mermaid: "mmd", markdown: "md", python: "py", bash: "sh", shell: "sh", sh: "sh", javascript: "js", js: "js", typescript: "ts", yaml: "yml", yml: "yml", json: "json", java: "java", go: "go", rust: "rs", css: "css", sql: "sql", lua: "lua", php: "php", ruby: "rb", c: "c", cpp: "cpp", csharp: "cs", kotlin: "kt", toml: "toml", skript: "sk" };
+let artFrame = null;
+function getArts(mi) {
+  const t = mi === "live" ? (state.liveBuf || "") : ((state.msgs[+mi] || {}).content || "");
+  return t.indexOf("<artifact") < 0 ? [] : parseArt(t).list;
+}
+function versionsOf(id) {
+  const out = [];
+  state.msgs.forEach((m, i) => { if (m.role === "assistant") getArts(i).forEach((a, k) => { if (a.id === id && a.closed) out.push({ mi: i, k }); }); });
+  return out;
+}
+function openArtifact(mi, k, view) {
+  const a = getArts(mi)[k]; if (!a) return;
+  state.panel = { mi, k, view: view || (a.closed ? "preview" : "code") };
+  document.body.classList.add("artopen"); renderArt();
+}
+function showArtifactLive(k) { if (state.view === "chat") openArtifact("live", k); }
+function closeArt() { state.panel = null; artFrame = null; document.body.classList.remove("artopen"); const b = $("#artBody"); if (b) b.replaceChildren(); }
+function renderArt() {
+  const pn = state.panel; if (!pn) return;
+  const a = getArts(pn.mi)[pn.k]; if (!a) { closeArt(); return; }
+  $("#artTitle").textContent = a.title;
+  const vers = a.closed ? versionsOf(a.id) : [], sel = $("#artVer");
+  sel.hidden = vers.length < 2;
+  sel.innerHTML = vers.map((v, i) => '<option value="' + i + '"' + (String(v.mi) === String(pn.mi) && v.k === pn.k ? " selected" : "") + ">v" + (i + 1) + "</option>").join("");
+  const canPrev = a.closed && ["html", "svg", "mermaid", "markdown"].includes(a.type);
+  $("#artSeg").hidden = !canPrev;
+  const view = canPrev ? pn.view : "code";
+  document.querySelectorAll("[data-av]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.av === view)));
+  const body = $("#artBody"), prev = artFrame; artFrame = null;
+  if (view === "code") body.innerHTML = codeBlock(a.lang || a.type, a.code);
+  else if (a.type === "markdown") body.innerHTML = '<div class="pad prose">' + mdPlain(a.code) + "</div>";
+  else if (prev && prev.el.isConnected && prev.a.code === a.code && prev.a.type === a.type) { artFrame = prev; artFrame.a = a; }
+  else {
+    const f = document.createElement("iframe"); f.setAttribute("sandbox", "allow-scripts allow-forms"); f.setAttribute("title", a.title); f.src = "/artifact-frame";
+    artFrame = { el: f, a }; body.replaceChildren(f);
+  }
+}
+window.addEventListener("message", e => {
+  if (!artFrame || e.source !== artFrame.el.contentWindow || !e.data || !e.data.ready) return;
+  artFrame.el.contentWindow.postMessage({ kind: artFrame.a.type, code: artFrame.a.code, dark: document.documentElement.dataset.theme !== "daylight" }, "*");
+});
+$("#artClose").addEventListener("click", closeArt);
+$("#artSeg").addEventListener("click", e => { const b = e.target.closest("[data-av]"); if (b && state.panel) { state.panel.view = b.dataset.av; renderArt(); } });
+$("#artVer").addEventListener("change", e => { const a = getArts(state.panel.mi)[state.panel.k]; const v = versionsOf(a.id)[+e.target.value]; if (v) { state.panel.mi = v.mi; state.panel.k = v.k; renderArt(); } });
+$("#artCopy").addEventListener("click", async () => {
+  const a = state.panel && getArts(state.panel.mi)[state.panel.k]; if (!a) return;
+  try { await navigator.clipboard.writeText(a.code); toast("Copied."); } catch (_) { toast("Copy failed."); }
+});
+$("#artDl").addEventListener("click", () => {
+  const a = state.panel && getArts(state.panel.mi)[state.panel.k]; if (!a) return;
+  const ext = a.type === "code" ? (ART_EXT[a.lang.toLowerCase()] || "txt") : ART_EXT[a.type];
+  const name = (a.id.replace(/[^\w-]/g, "") || "artifact") + "." + ext;
+  const url = URL.createObjectURL(new Blob([a.code], { type: "text/plain;charset=utf-8" }));
+  const l = document.createElement("a"); l.href = url; l.download = name; document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(url), 2000);
+});
+document.addEventListener("keydown", e => { if (e.key === "Escape" && state.panel && !document.querySelector("dialog[open]")) closeArt(); });
 /* ================= pages: router, settings, prompts ================= */
 const TABS = [["general", "General"], ["api", "API and models"], ["appearance", "Appearance"], ["usage", "Usage and data"], ["security", "Security"]];
 const page = $("#page");
@@ -736,6 +1031,7 @@ function applyPrefs() {
   state.fs = +store.get("fs", "16") || 16;
   document.documentElement.style.setProperty("--fs", state.fs + "px");
   state.enterSends = store.get("enter", coarse ? "0" : "1") === "1";
+  state.think = store.get("think", "0") === "1"; state.search = store.get("search", "0") === "1";
 }
 function updateName(n) {
   state.name = n; document.title = n;
@@ -766,7 +1062,7 @@ function setView(v) {
   $("#thread").hidden = !chat; document.querySelector(".composer").hidden = !chat;
   page.hidden = chat; $("#modelBtn").hidden = !chat; resetPop();
   if (!chat) jump.hidden = true;
-  document.querySelectorAll("[data-nav]").forEach(b => b.classList.toggle("on", b.dataset.nav === v));
+  document.querySelectorAll("[data-nav]").forEach(b => b.classList.toggle("on", b.dataset.nav === (v === "project" ? "projects" : v)));
   if (chat) { const c = state.chats.find(x => x.id === state.chatId); $("#title").textContent = c ? c.title : "New chat"; }
   closeDrawer();
 }
@@ -774,6 +1070,9 @@ function route() {
   const h = location.hash; let m;
   if ((m = h.match(/^#\/settings(?:\/(\w+))?$/))) return showSettings(m[1]);
   if (h === "#/prompts") return showPrompts();
+  if (h === "#/memory") return showMemory();
+  if (h === "#/projects") return showProjects();
+  if ((m = h.match(/^#\/project\/(\d+)$/))) return showProject(+m[1]);
   if ((m = h.match(/^#c(\d+)$/)) && state.chats.some(c => c.id === +m[1])) { if (+m[1] !== state.chatId || state.view !== "chat") return openChat(+m[1]); }
   setView("chat");
 }
@@ -806,6 +1105,7 @@ const PANES = {
       '<section class="set"><h3>Defaults</h3>' +
       '<div class="line"><div><b>Default model</b><span class="hint" style="margin:0">Used for new chats.</span></div><select class="field sel" id="sModel" aria-label="Default model">' + opts + "</select></div>" +
       '<div class="line"><div><b>Reply length</b><span class="hint" style="margin:0">Longest reply: <output id="sMaxOut">' + s.max_tokens.toLocaleString() + '</output> tokens</span></div><input type="range" id="sMax" min="512" max="32000" step="256" value="' + Math.min(32000, Math.max(512, s.max_tokens)) + '" aria-label="Reply length"></div></section>' +
+      '<section class="set"><h3>Thinking</h3><div class="line"><div><b>Thinking budget</b><span class="hint" style="margin:0">Up to <output id="tbOut">' + (s.thinking_budget || 8000).toLocaleString() + '</output> tokens of reasoning when Think is on. More means slower and costlier answers.</span></div><input type="range" id="tbIn" min="1024" max="32000" step="512" value="' + (s.thinking_budget || 8000) + '" aria-label="Thinking budget"></div></section>' +
       '<p class="about">Version ' + esc(s.version) + " · data in " + esc(s.data_dir) + "</p>";
   },
   api(s) {
@@ -913,6 +1213,8 @@ page.addEventListener("change", async e => {
   const el = e.target;
   if (el.id === "sModel") { const s = await patchSettings({ default_model: el.value }, "Default model saved."); if (s) rerender(s); }
   else if (el.id === "sMax") await patchSettings({ max_tokens: +el.value }, "Reply length saved.");
+  else if (el.id === "tbIn") await patchSettings({ thinking_budget: +el.value }, "Thinking budget saved.");
+  else if (el.id === "memSw") { const s = await patchSettings({ memory_on: el.checked }, el.checked ? "Memory is on." : "Memory is off. Nothing is sent to the model."); if (!s) el.checked = !el.checked; }
   else if (el.id === "enterSw") { state.enterSends = el.checked; store.set("enter", el.checked ? "1" : "0"); }
   else if (el.dataset.enable) {
     const ids = [...page.querySelectorAll("[data-enable]")].filter(x => x.checked).map(x => x.dataset.enable);
@@ -920,6 +1222,7 @@ page.addEventListener("change", async e => {
   }
 });
 page.addEventListener("input", e => {
+  if (e.target.id === "tbIn") $("#tbOut").textContent = (+e.target.value).toLocaleString();
   if (e.target.id === "sMax") $("#sMaxOut").textContent = (+e.target.value).toLocaleString();
   if (e.target.id === "fsIn") { state.fs = +e.target.value; $("#fsOut").textContent = state.fs; document.documentElement.style.setProperty("--fs", state.fs + "px"); store.set("fs", String(state.fs)); }
 });
@@ -945,6 +1248,89 @@ function promptDialog(p) {
   });
 }
 
+
+/* ---------- memory ---------- */
+async function showMemory() {
+  setView("memory"); $("#title").textContent = "Memory";
+  page.innerHTML = '<div class="pg one"><div class="pane"><div class="skel"><i style="width:50%"></i><i style="width:90%"></i></div></div></div>';
+  try {
+    const j = await api("GET", "/api/memory"); if (state.view !== "memory") return;
+    const items = j.items.map(m => '<div class="mem"><p>' + esc(m.text) + '</p><button class="btn ghost sm" data-do="delMem" data-id="' + m.id + '" aria-label="Delete this memory">Delete</button></div>').join("");
+    page.innerHTML = '<div class="pg one"><div class="pane">' +
+      '<section class="set"><div class="line"><div><b>Use memory in chats</b><span class="hint" style="margin:0">Saved facts are sent with every chat so replies fit you. Turn off to send none.</span></div>' + sw('id="memSw" aria-label="Use memory"', j.on) + "</div></section>" +
+      '<section class="set"><h3>Add a memory</h3><span class="hint">Short facts about you or your setup. You can also type /remember in a chat, or press Remember under a reply. Do not save passwords or keys.</span>' +
+      '<div class="inl"><input class="field" id="memIn" maxlength="500" placeholder="For example: I manage servers from my phone with Termius" aria-label="New memory"><button class="btn" data-do="addMem">Save</button></div></section>' +
+      '<section class="set"><h3>Saved (' + j.items.length + " of " + j.max + ")</h3>" + (items || '<span class="hint" style="margin:0">Nothing saved yet.</span>') +
+      (j.items.length ? '<div class="inl end"><button class="btn ghost sm" data-do="clearMem" style="color:var(--danger)">Delete all</button></div>' : "") + "</section></div></div>";
+  } catch (e) { page.innerHTML = '<div class="pg one"><div class="pane"><section class="set"><p class="note bad">' + esc(e.message) + "</p></section></div></div>"; }
+}
+Object.assign(ACTIONS, {
+  async addMem() { const v = $("#memIn").value.trim(); if (!v) return toast("Write what to remember."); try { const r = await api("POST", "/api/memory", { text: v }); toast(r.duplicate ? "Already in memory." : "Saved."); showMemory(); } catch (e) { toast(e.message); } },
+  async delMem(btn) { try { await api("DELETE", "/api/memory/" + btn.dataset.id); showMemory(); } catch (e) { toast(e.message); } },
+  async clearMem() { const ok = await ask({ title: "Delete all memories?", text: "The assistant forgets everything you saved here.", yes: "Delete all", danger: true }); if (!ok) return; try { await api("DELETE", "/api/memory"); showMemory(); } catch (e) { toast(e.message); } },
+  async newProject() { const r = await projDialog(); if (!r) return; try { const p = await api("POST", "/api/projects", r); await loadProjects(); location.hash = "#/project/" + p.id; } catch (e) { toast(e.message); } },
+  async editProject(btn) { const id = +btn.dataset.id, p = state.projects.find(x => x.id === id); const r = await projDialog(p); if (!r) return; try { await api("PATCH", "/api/projects/" + id, r); await loadProjects(); showProject(id); } catch (e) { toast(e.message); } },
+  async delProject(btn) {
+    const id = +btn.dataset.id, p = state.projects.find(x => x.id === id);
+    const ok = await ask({ title: "Delete this project?", text: "“" + (p ? p.name : "") + "” and its files are removed. Its chats stay, without a project.", yes: "Delete", danger: true }); if (!ok) return;
+    try { await api("DELETE", "/api/projects/" + id); await loadChats(); location.hash = "#/projects"; } catch (e) { toast(e.message); }
+  },
+  projChat(btn) { const id = +btn.dataset.id; location.hash = ""; newChat(); state.projectId = id; renderTools(); input.focus(); },
+  openChatId(btn) { location.hash = "#c" + btn.dataset.id; },
+  pickProjFile() { $("#projFile").click(); },
+  async delProjFile(btn) { try { await api("DELETE", "/api/projects/" + btn.dataset.pid + "/files/" + btn.dataset.id); showProject(+btn.dataset.pid); } catch (e) { toast(e.message); } }
+});
+page.addEventListener("change", async e => {
+  if (e.target.id !== "projFile") return;
+  const pid = +e.target.dataset.pid; const files = [...e.target.files]; e.target.value = "";
+  for (const f of files) {
+    if (f.size > 200000) { toast(f.name + " is over 200 KB."); continue; }
+    try { await api("POST", "/api/projects/" + pid + "/files", { name: f.name, data: await readB64(f) }); toast("Added " + f.name + "."); } catch (err) { toast(f.name + ": " + err.message); }
+  }
+  showProject(pid);
+});
+
+/* ---------- projects ---------- */
+function projDialog(p) {
+  const d = $("#pdlg"), name = $("#pdName"), body = $("#pdBody");
+  $("#pdTitle").textContent = p ? "Edit project" : "New project";
+  name.placeholder = "Project name, for example Wings debugging"; name.setAttribute("aria-label", "Project name");
+  body.placeholder = "Instructions for every chat in this project (optional)"; body.required = false; body.setAttribute("aria-label", "Project instructions");
+  name.value = p ? p.name : ""; body.value = p ? p.instructions : "";
+  return new Promise(res => {
+    d.addEventListener("close", () => {
+      name.placeholder = "Title, for example Bug report"; name.setAttribute("aria-label", "Prompt title"); body.placeholder = "The text that goes into the message box"; body.required = true; body.setAttribute("aria-label", "Prompt text");
+      res(d.returnValue === "ok" ? { name: name.value, instructions: body.value } : null);
+    }, { once: true });
+    d.returnValue = ""; d.showModal(); name.focus();
+  });
+}
+async function showProjects() {
+  setView("projects"); $("#title").textContent = "Projects";
+  page.innerHTML = '<div class="pg one"><div class="pane"><div class="skel"><i style="width:50%"></i><i style="width:90%"></i></div></div></div>';
+  try {
+    await loadProjects(); if (state.view !== "projects") return;
+    const list = state.projects.map(p => '<article class="set pcard"><div class="pt"><b>' + esc(p.name) + "</b><p>" + esc(p.instructions || "No instructions yet.") + '</p><span class="hint" style="margin:8px 0 0">' + p.chats + " chats · " + p.files + ' files</span></div><div class="pact"><a class="btn sm" href="#/project/' + p.id + '" style="text-decoration:none;display:inline-block">Open</a></div></article>').join("");
+    page.innerHTML = '<div class="pg one"><div class="pane"><section class="set head"><div><h3>Projects</h3><span class="hint" style="margin:0">A project gives its chats shared instructions and reference files, so you do not repeat yourself.</span></div><button class="btn sm" data-do="newProject">New project</button></section>' +
+      (list || '<section class="set empty"><b>No projects yet</b><span class="hint" style="margin:6px 0 0">Make one for a server, a bot or a site. Add instructions and notes once, and every chat in it knows them.</span></section>') + "</div></div>";
+  } catch (e) { page.innerHTML = '<div class="pg one"><div class="pane"><section class="set"><p class="note bad">' + esc(e.message) + "</p></section></div></div>"; }
+}
+async function showProject(id) {
+  setView("project"); $("#title").textContent = "Project";
+  page.innerHTML = '<div class="pg one"><div class="pane"><div class="skel"><i style="width:50%"></i><i style="width:90%"></i></div></div></div>';
+  try {
+    const [j] = await Promise.all([api("GET", "/api/projects/" + id), loadProjects(), loadChats()]); if (state.view !== "project") return;
+    const p = j.project; $("#title").textContent = p.name;
+    const chats = state.chats.filter(c => c.project_id === id).map(c => '<button class="linkrow" data-do="openChatId" data-id="' + c.id + '"><span>' + esc(c.title) + "</span><small>" + timeAgo(c.updated) + "</small></button>").join("");
+    const files = p.files.map(f => '<div class="frow"><span class="fn">' + esc(f.name) + "</span><small>" + fmtSize(f.size) + '</small><button class="btn ghost sm" data-do="delProjFile" data-pid="' + id + '" data-id="' + f.id + '" aria-label="Remove ' + esc(f.name) + '">Remove</button></div>').join("");
+    page.innerHTML = '<div class="pg one"><div class="pane">' +
+      '<section class="set"><h3>' + esc(p.name) + '</h3><span class="hint" style="white-space:pre-wrap">' + esc(p.instructions || "No instructions yet. Add some so every chat here follows them.") + '</span><div class="inl end"><button class="btn ghost sm" data-do="delProject" data-id="' + id + '" style="color:var(--danger)">Delete</button><button class="btn ghost sm" data-do="editProject" data-id="' + id + '">Edit</button><button class="btn sm" data-do="projChat" data-id="' + id + '">New chat here</button></div></section>' +
+      '<section class="set"><h3>Knowledge</h3><span class="hint">Text and code files the assistant can read in every chat of this project. Up to 20 files, 200 KB each.</span>' + files +
+      '<input type="file" id="projFile" data-pid="' + id + '" multiple hidden accept=".txt,.md,.py,.js,.ts,.json,.yaml,.yml,.toml,.ini,.cfg,.conf,.sh,.html,.css,.xml,.csv,.log,.sql,.java,.go,.rs,.sk,.properties,.service">' +
+      '<div class="inl end"><button class="btn ghost sm" data-do="pickProjFile">Add files</button></div></section>' +
+      '<section class="set"><h3>Chats (' + state.chats.filter(c => c.project_id === id).length + ")</h3>" + (chats || '<span class="hint" style="margin:0">No chats yet. Start one with New chat here.</span>') + "</section></div></div>";
+  } catch (e) { page.innerHTML = '<div class="pg one"><div class="pane"><section class="set"><p class="note bad">' + esc(e.message) + "</p></section></div></div>"; }
+}
 /* ---------- auth screens ---------- */
 function showSetup() { $("#app").hidden = true; $("#login").hidden = true; $("#setup").hidden = false; $("#sPw").focus(); }
 $("#setupForm").addEventListener("submit", async e => {
@@ -961,7 +1347,7 @@ $("#setupForm").addEventListener("submit", async e => {
 });
 $("#keybar button").addEventListener("click", () => ACTIONS.goKey());
 document.querySelectorAll("[data-nav]").forEach(b => b.addEventListener("click", () => {
-  if (b.dataset.nav === "settings") location.hash = "#/settings/general"; else if (b.dataset.nav === "prompts") location.hash = "#/prompts";
+  if (b.dataset.nav === "settings") location.hash = "#/settings/general"; else location.hash = "#/" + b.dataset.nav;
 }));
 
 boot();

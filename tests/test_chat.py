@@ -49,7 +49,7 @@ class Client:
         if sc and "Max-Age=0" not in sc:
             self.cookie = sc.split(";")[0]
         if raw:
-            return resp.status, raw_body.decode()
+            return resp.status, raw_body.decode("utf-8", "replace")
         return resp.status, json.loads(raw_body.decode() or "{}")
 
     def stream(self, path, body):
@@ -130,12 +130,12 @@ def main():
         assert s == 200, ev
         t = text_of(ev)
         assert t.startswith("SYS=# Identity and purpose") and "Be brief." in t and "Model: claude-haiku-5-5" in t and "<artifact" in t, t[:200]
-        assert t.endswith("MAX=1234 MODEL=claude-haiku-5-5"), t[-80:]
+        assert "MAX=1234 MODEL=claude-haiku-5-5 THINK=null TOOLS=null" in t, t[-120:]
         s, j = c.req("PATCH", "/api/settings", {"guide_on": False}); assert s == 200 and j["guide_on"] is False, j
         s, g = c.req("POST", "/api/chats", {"model": "claude-haiku-5-5"})
         s, ev = c.stream(f"/api/chats/{g['id']}/messages", {"content": "ECHO", "model": "claude-haiku-5-5"})
         c.req("DELETE", f"/api/chats/{g['id']}")
-        assert text_of(ev) == "SYS=Be brief. MAX=1234 MODEL=claude-haiku-5-5", text_of(ev)
+        assert text_of(ev).startswith("SYS=Be brief. MAX=1234 MODEL=claude-haiku-5-5 THINK=null"), text_of(ev)
         s, j = c.req("PATCH", "/api/settings", {"guide_on": True}); assert s == 200 and j["guide_on"] is True
         s, j = c.req("GET", "/api/guide"); assert s == 200 and len(j["files"]) == 9, j
         time.sleep(1.2)
@@ -228,6 +228,101 @@ def main():
         assert s == 400 and "No API key" in j["error"], (s, j)
         s, j = c.req("POST", "/api/settings/key", {"key": "sk-test"})
         assert s == 200 and j["has_key"] and j["detected"]
+
+        # ---- v3: attachments ----
+        import base64
+        png = base64.b64encode(b"\x89PNG\r\n\x1a\n" + b"0" * 40).decode()
+        s, j = c.req("POST", "/api/upload", {"name": "shot.png", "data": png})
+        assert s == 200 and j["kind"] == "image", j
+        img_id = j["id"]
+        s, j = c.req("POST", "/api/upload", {"name": "fake.png", "data": base64.b64encode(b"just text").decode()})
+        assert s == 400 and "Unsupported" in j["error"], j
+        s, j = c.req("POST", "/api/upload", {"name": "x.exe", "data": base64.b64encode(b"MZ\x00\x00").decode()})
+        assert s == 400
+        s, j = c.req("POST", "/api/upload", {"name": "a.py", "data": base64.b64encode("print('hi')\n".encode()).decode()})
+        assert s == 200 and j["kind"] == "text", j
+        txt_id = j["id"]
+        s, j = c.req("POST", "/api/upload", {"name": "a.py", "data": "!!!not base64"})
+        assert s == 400
+        s, att_chat = c.req("POST", "/api/chats", {})
+        s, ev = c.stream(f"/api/chats/{att_chat['id']}/messages", {"content": "ECHO look", "attachments": [img_id, txt_id]})
+        t = text_of(ev)
+        assert s == 200 and "BLOCKS=image,text,text" in t, t[-200:]
+        s, full = c.req("GET", f"/api/chats/{att_chat['id']}")
+        u = full["messages"][0]
+        assert [a["kind"] for a in u["attachments"]] == ["image", "text"], u
+        s, raw = c.req("GET", f"/api/attachments/{img_id}", raw=True)
+        assert s == 200
+        s, j = c.stream(f"/api/chats/{att_chat['id']}/messages", {"content": "again", "attachments": [img_id]})
+        assert s == 400 and "no longer available" in j["error"], "an attachment belongs to one message"
+        s, ev = c.stream(f"/api/chats/{att_chat['id']}/messages", {"content": "", "attachments": []})
+        assert s == 400
+        # a failed reply keeps the file so it can be resent
+        s, up = c.req("POST", "/api/upload", {"name": "n.txt", "data": base64.b64encode(b"hello").decode()})
+        s, j = c.stream(f"/api/chats/{att_chat['id']}/messages", {"content": "FAIL", "attachments": [up["id"]]})
+        assert s == 502
+        s, ev = c.stream(f"/api/chats/{att_chat['id']}/messages", {"content": "ECHO retry", "attachments": [up["id"]]})
+        assert s == 200 and "BLOCKS=text,text" in text_of(ev)
+
+        # ---- v3: thinking and web search ----
+        s, tc = c.req("POST", "/api/chats", {})
+        s, ev = c.stream(f"/api/chats/{tc['id']}/messages", {"content": "ECHO deep", "thinking": True, "search": True})
+        t = text_of(ev)
+        assert s == 200 and '"type": "enabled"' in t and "web_search_20250305" in t, t[-300:]
+        assert any(e.get("th") for e in ev) and any(e.get("sources") for e in ev) and any(e.get("searching") == "latest wings release" for e in ev), ev[:8]
+        assert all(not x["url"].startswith("javascript") for e in ev for x in e.get("sources", [])), "only http links"
+        s, full = c.req("GET", f"/api/chats/{tc['id']}")
+        ex = full["messages"][-1]["extra"]
+        assert ex["thinking"].startswith("Let me think") and ex["sources"][0]["title"] == "Wings releases" and ex["queries"] == ["latest wings release"], ex
+        assert "web search" in t and "extended thinking" in t, "runtime section lists the active tools"
+        s, ev = c.stream(f"/api/chats/{tc['id']}/messages", {"content": "ECHO plain"})
+        assert "THINK=null TOOLS=null" in text_of(ev)
+        s, j = c.req("PATCH", "/api/settings", {"thinking_budget": 10})
+        assert s == 400
+        s, j = c.req("PATCH", "/api/settings", {"thinking_budget": 2048})
+        assert s == 200 and j["thinking_budget"] == 2048
+        s, ev = c.stream(f"/api/chats/{tc['id']}/messages", {"content": "ECHO deep2", "thinking": True})
+        t = text_of(ev)
+        assert '"budget_tokens": 2048' in t and "MAX=4096" in t, t[-300:]
+
+        # ---- v3: memory ----
+        s, j = c.req("POST", "/api/memory", {"text": "My brand is Legacy Cloud"})
+        assert s == 200
+        mem_id = j["id"]
+        assert c.req("POST", "/api/memory", {"text": "my brand is legacy cloud"})[1].get("duplicate")
+        s, j = c.req("POST", "/api/memory", {"text": "my key is sk-ant-abcdefghijklmnopqrstuvwx"})
+        assert s == 400 and "secret" in j["error"]
+        assert c.req("POST", "/api/memory", {"text": "card 4111111111111111"})[0] == 400
+        s, ev = c.stream(f"/api/chats/{tc['id']}/messages", {"content": "ECHO mem"})
+        assert "# Memory" in text_of(ev) and "My brand is Legacy Cloud" in text_of(ev)
+        c.req("PATCH", "/api/settings", {"memory_on": False})
+        s, ev = c.stream(f"/api/chats/{tc['id']}/messages", {"content": "ECHO mem2"})
+        assert "My brand is Legacy Cloud" not in text_of(ev), "memory off must not reach the model"
+        c.req("PATCH", "/api/settings", {"memory_on": True})
+        assert c.req("DELETE", f"/api/memory/{mem_id}")[0] == 200
+        assert c.req("GET", "/api/memory")[1]["items"] == []
+
+        # ---- v3: projects and styles ----
+        assert c.req("POST", "/api/projects", {"name": " "})[0] == 400
+        s, pj = c.req("POST", "/api/projects", {"name": "Wings Debug", "instructions": "Always answer in Hinglish."})
+        assert s == 200
+        s, up = c.req("POST", f"/api/projects/{pj['id']}/files", {"name": "notes.md", "data": base64.b64encode(b"The node is called heal-1").decode()})
+        assert s == 200, up
+        s, j = c.req("POST", f"/api/projects/{pj['id']}/files", {"name": "a.png", "data": png})
+        assert s == 400 and "text and code" in j["error"]
+        assert c.req("POST", "/api/chats", {"project_id": 9999})[0] == 400
+        s, pc = c.req("POST", "/api/chats", {"project_id": pj["id"], "style": "concise"})
+        s, ev = c.stream(f"/api/chats/{pc['id']}/messages", {"content": "ECHO proj"})
+        t = text_of(ev)
+        assert "# Project: Wings Debug" in t and "Always answer in Hinglish." in t and "heal-1" in t and "# Style" in t and "short and to the point" in t, t[-400:]
+        s, ev = c.stream(f"/api/chats/{tc['id']}/messages", {"content": "ECHO other"})
+        assert "Project: Wings Debug" not in text_of(ev), "chats outside the project must not see it"
+        assert c.req("PATCH", f"/api/chats/{tc['id']}", {"project_id": pj["id"], "style": "formal"})[0] == 200
+        assert c.req("GET", f"/api/chats/{tc['id']}")[1]["chat"]["project_id"] == pj["id"]
+        assert c.req("GET", "/api/projects")[1]["projects"][0]["chats"] == 2
+        assert c.req("DELETE", f"/api/projects/{pj['id']}")[0] == 200
+        assert c.req("GET", f"/api/chats/{pc['id']}")[1]["chat"]["project_id"] is None, "chats survive project deletion"
+        assert c.req("DELETE", f"/api/chats/{att_chat['id']}")[0] == 200
 
         # ---- password + sessions ----
         s, j = c.req("POST", "/api/settings/password", {"current": "wrong-one", "new": "brand-new-pass"})

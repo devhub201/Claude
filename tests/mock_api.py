@@ -45,6 +45,10 @@ class H(BaseHTTPRequestHandler):
         n = int(self.headers.get("Content-Length", "0"))
         body = json.loads(self.rfile.read(n))
         last = body["messages"][-1]["content"]
+        kinds = []
+        if isinstance(last, list):
+            kinds = [b["type"] for b in last]
+            last = " ".join(b.get("text", "") for b in last if b["type"] == "text")
         if self.headers.get("x-api-key") != "sk-test":
             return self.reply_json(401, {"error": {"type": "authentication_error", "message": "invalid x-api-key"}})
         if "FAIL" in last:
@@ -52,8 +56,16 @@ class H(BaseHTTPRequestHandler):
         if not body.get("stream"):
             return self.reply_json(200, {"content": [{"type": "text", "text": "Wings Debug Help"}], "usage": {"input_tokens": 30, "output_tokens": 5}})
         text = REPLY * (6 if "SLOW" in last else 1)
+        if "ARTIFACT" in last:
+            text = ("Stopwatch ready.\n\n<artifact id=\"clock\" type=\"html\" title=\"Clock\">\n<!doctype html><html><body style=\"background:#123\"><h1 id=\"t\">hello artifact</h1>"
+                    "<script>document.getElementById('t').textContent='script ran'</script></body></html>\n</artifact>\n\nOpen it in the panel.")
+            if "TWICE" in last:
+                text = text.replace("hello artifact", "second version").replace("Stopwatch ready", "Updated")
+            if "DOC" in last:
+                text = "Here is the plan.\n\n<artifact id=\"plan\" type=\"markdown\" title=\"Plan\">\n# Plan\n\n- step one\n- step two\n</artifact>\n\nDone."
         if "ECHO" in last:
-            text = f"SYS={body.get('system')} MAX={body.get('max_tokens')} MODEL={body.get('model')}"
+            text = (f"SYS={body.get('system')} MAX={body.get('max_tokens')} MODEL={body.get('model')} "
+                    f"THINK={json.dumps(body.get('thinking'))} TOOLS={json.dumps(body.get('tools'))} BLOCKS={','.join(kinds)} LAST={last}")
         self.send_response(200)
         self.send_header("Content-Type", "text/event-stream")
         self.send_header("Connection", "close")
@@ -64,14 +76,33 @@ class H(BaseHTTPRequestHandler):
             self.wfile.flush()
 
         ev("message_start", {"type": "message_start", "message": {"usage": {"input_tokens": 42, "output_tokens": 1}}})
-        ev("content_block_start", {"type": "content_block_start", "index": 0, "content_block": {"type": "text", "text": ""}})
+        base = 0
+        if body.get("thinking"):
+            ev("content_block_start", {"type": "content_block_start", "index": 0, "content_block": {"type": "thinking", "thinking": ""}})
+            ev("content_block_delta", {"type": "content_block_delta", "index": 0, "delta": {"type": "thinking_delta", "thinking": "Let me think about this carefully."}})
+            ev("content_block_delta", {"type": "content_block_delta", "index": 0, "delta": {"type": "signature_delta", "signature": "sig"}})
+            ev("content_block_stop", {"type": "content_block_stop", "index": 0})
+            base = 1
+        if body.get("tools"):
+            ev("content_block_start", {"type": "content_block_start", "index": base, "content_block": {"type": "server_tool_use", "id": "srv_1", "name": "web_search", "input": {}}})
+            for part in ('{"que', 'ry": "latest wings release"}'):
+                ev("content_block_delta", {"type": "content_block_delta", "index": base, "delta": {"type": "input_json_delta", "partial_json": part}})
+            ev("content_block_stop", {"type": "content_block_stop", "index": base})
+            ev("content_block_start", {"type": "content_block_start", "index": base + 1, "content_block": {"type": "web_search_tool_result", "tool_use_id": "srv_1", "content": [
+                {"type": "web_search_result", "title": "Wings releases", "url": "https://github.com/pterodactyl/wings/releases", "page_age": "1 day"},
+                {"type": "web_search_result", "title": "Bad link", "url": "javascript:alert(1)"}]}})
+            ev("content_block_stop", {"type": "content_block_stop", "index": base + 1})
+            base += 2
+        ev("content_block_start", {"type": "content_block_start", "index": base, "content_block": {"type": "text", "text": ""}})
         words = text.split(" ")
-        delay = 0.12 if "SLOW" in last else 0.01
+        if "ECHO" in last:      # echoes are long (the whole system prompt): send big chunks, no delay
+            words = [text[i:i + 400] for i in range(0, len(text), 400)]
+        delay = 0.12 if "SLOW" in last else (0 if "ECHO" in last else 0.01)
         try:
             for i, w in enumerate(words):
-                ev("content_block_delta", {"type": "content_block_delta", "index": 0, "delta": {"type": "text_delta", "text": w + (" " if i < len(words) - 1 else "")}})
+                ev("content_block_delta", {"type": "content_block_delta", "index": base, "delta": {"type": "text_delta", "text": w + ("" if "ECHO" in last else (" " if i < len(words) - 1 else ""))}})
                 time.sleep(delay)
-            ev("content_block_stop", {"type": "content_block_stop", "index": 0})
+            ev("content_block_stop", {"type": "content_block_stop", "index": base})
             ev("message_delta", {"type": "message_delta", "delta": {"stop_reason": "end_turn"}, "usage": {"output_tokens": len(words)}})
             ev("message_stop", {"type": "message_stop"})
         except (BrokenPipeError, ConnectionResetError):
