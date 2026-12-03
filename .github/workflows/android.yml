@@ -23,7 +23,7 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - uses: android-actions/setup-android@v3
+      # the ubuntu runner already ships the Android SDK, so nothing to install here
 
       - uses: gradle/actions/setup-gradle@v4
         with:
