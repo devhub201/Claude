@@ -123,7 +123,7 @@ header{display:flex;align-items:center;gap:8px;padding:10px 14px;padding-top:cal
 .rise{animation:rise .26s var(--ease) both}
 @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 .msg.user{display:flex;justify-content:flex-end}
-.msg.user .bub{font-size:var(--fs,16px);background:var(--grad);color:var(--on-acc);font-weight:480;padding:11px 16px;border-radius:20px 20px 6px 20px;max-width:86%;white-space:pre-wrap;overflow-wrap:anywhere;box-shadow:0 8px 24px color-mix(in srgb,var(--acc1) 25%,transparent)}
+.msg.user .bub{font-size:var(--fs,16px);background:color-mix(in srgb,var(--acc1) 9%,var(--solid));color:var(--ink);font-weight:430;padding:11px 16px;border-radius:18px 18px 6px 18px;max-width:86%;white-space:pre-wrap;overflow-wrap:anywhere;border:1px solid color-mix(in srgb,var(--acc1) 24%,var(--line));box-shadow:inset 3px 0 0 color-mix(in srgb,var(--acc1) 70%,transparent)}
 .msg.bot{display:flex;gap:13px;align-items:flex-start}
 .msg.bot>.orb{margin-top:5px}
 .msg.bot .body{flex:1;min-width:0}
@@ -209,7 +209,7 @@ dialog p{margin:0 0 14px;color:var(--muted)}
 .swatch[aria-pressed="true"]{border-color:var(--acc1);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc1) 22%,transparent)}
 .toast{position:fixed;left:0;right:0;margin:0 auto;width:max-content;bottom:calc(168px + env(safe-area-inset-bottom));background:var(--solid);color:var(--ink);border:1px solid var(--line);padding:11px 18px;border-radius:14px;max-width:min(92vw,520px);z-index:50;font-size:.92rem;box-shadow:0 14px 40px rgba(0,0,0,.4);animation:rise .22s var(--ease) both}
 .scrim{position:fixed;inset:0;background:rgba(4,2,8,.55);z-index:30;opacity:0;pointer-events:none;transition:opacity .22s;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
-#jump{position:absolute;left:50%;bottom:calc(116px + env(safe-area-inset-bottom));transform:translateX(-50%);width:40px;height:40px;border-radius:50%;background:var(--solid);border:1px solid var(--line);box-shadow:0 8px 24px rgba(0,0,0,.35);display:grid;place-items:center;z-index:10;color:var(--muted)}
+#jump{position:absolute;left:50%;bottom:calc(176px + env(safe-area-inset-bottom));transform:translateX(-50%);width:40px;height:40px;border-radius:50%;background:var(--solid);border:1px solid var(--line);box-shadow:0 8px 24px rgba(0,0,0,.35);display:grid;place-items:center;z-index:10;color:var(--muted)}
 #jump:hover{color:var(--ink);border-color:var(--acc1)}
 #jump:active:not(:disabled){transform:translateX(-50%) scale(.94)}
 
@@ -297,8 +297,9 @@ dialog textarea.field{margin-top:8px;resize:vertical;font-family:inherit;line-he
 
 #art .code .bar button{display:none}
 /* ---- v3: attachments, tools, thinking, sources, artifacts, projects ---- */
-.tools{max-width:var(--col);margin:0 auto 8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.tchip{display:inline-flex;align-items:center;gap:7px;padding:7px 13px;border-radius:999px;border:1px solid var(--line);background:var(--panel);font-size:.86rem;color:var(--muted);max-width:100%;white-space:nowrap}
+.tools{max-width:var(--col);margin:0 auto 8px;display:flex;gap:8px;flex-wrap:nowrap;align-items:center;overflow-x:auto;scrollbar-width:none;padding:2px 2px}
+.tools::-webkit-scrollbar{display:none}.tools .tchip{flex:none}
+.tchip{display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel);font-size:.86rem;color:var(--muted);max-width:100%;white-space:nowrap}
 .tchip svg{flex:none}.tchip span{overflow:hidden;text-overflow:ellipsis}
 .tchip:hover{color:var(--ink);border-color:color-mix(in srgb,var(--acc1) 55%,transparent)}
 .tchip[aria-pressed="true"]{color:var(--ink);background:color-mix(in srgb,var(--acc1) 18%,transparent);border-color:var(--acc1)}
