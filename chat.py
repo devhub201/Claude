@@ -492,6 +492,10 @@ def _conn(timeout):
     return cls(u.netloc, timeout=timeout), (u.path.rstrip("/") or "")
 
 
+def clean_key(k) -> str:
+    return str(k or "").strip().strip("'\"").strip()
+
+
 def open_upstream(body: dict, timeout=180, key=None):
     conn, prefix = _conn(timeout)
     conn.request(
@@ -499,7 +503,8 @@ def open_upstream(body: dict, timeout=180, key=None):
         prefix + "/v1/messages",
         body=json.dumps(body).encode(),
         headers={
-            "x-api-key": key or api_key(),
+            "x-api-key": clean_key(key or api_key()),
+            "authorization": "Bearer " + clean_key(key or api_key()),
             "anthropic-version": "2023-06-01",
             "content-type": "application/json",
             "accept": "text/event-stream" if body.get("stream") else "application/json",
@@ -528,7 +533,7 @@ def detect_models(key: str):
     """Ask Anthropic which models this key can use. Returns (models, error)."""
     try:
         conn, prefix = _conn(25)
-        conn.request("GET", prefix + "/v1/models?limit=1000", headers={"x-api-key": key, "anthropic-version": "2023-06-01"})
+        conn.request("GET", prefix + "/v1/models?limit=1000", headers={"x-api-key": clean_key(key), "authorization": "Bearer " + clean_key(key), "anthropic-version": "2023-06-01"})
         resp = conn.getresponse()
         raw = resp.read().decode("utf-8", "replace")
         conn.close()
@@ -539,7 +544,10 @@ def detect_models(key: str):
     except Exception:
         j = {}
     if resp.status == 401:
-        return None, "Anthropic rejected this key (401). Check it and paste again."
+        why = (j.get("error") or {}).get("message", "") if isinstance(j.get("error"), dict) else str(j.get("error", ""))[:200]
+        where = API_BASE if API_BASE != "https://api.anthropic.com" else "Anthropic"
+        stars = " The key contains '*', it looks cut off." if "*" in key else ""
+        return None, f"{where} rejected this key (401){': ' + why if why else ''}.{stars} Check it and paste again."
     if resp.status == 403:
         return None, "This key is not allowed to list models (403)."
     if resp.status != 200:
