@@ -552,6 +552,9 @@ def detect_models(key: str, base: str = None):
         where = (base or api_base()) if (base or api_base()) != "https://api.anthropic.com" else "Anthropic"
         stars = " The key contains '*', it looks cut off." if "*" in key else ""
         return None, f"{where} rejected this key (401){': ' + why if why else ''}.{stars} Check it and paste again."
+    if resp.status in (404, 405, 501) and (base or api_base()) != "https://api.anthropic.com":
+        # Many proxies only forward /v1/messages and have no model list. Use the built-in list.
+        return [dict(m) for m in FALLBACK_MODELS], None
     if resp.status == 403:
         return None, "This key is not allowed to list models (403)."
     if resp.status != 200:
