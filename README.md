@@ -71,3 +71,7 @@ For a permanent address, add a public hostname for http://localhost:8090 in your
 - Do not share the link or password: every message spends your tokens.
 - Test without spending tokens: python3 tests/test_chat.py
 - Optional environment variables: CHAT_HOST, CHAT_PORT, CHAT_DATA, CHAT_API_BASE.
+
+## Free models (OmniRoute)
+
+`./free-setup.sh` installs [OmniRoute](https://github.com/cheaper-inference/OmniRoute), a router that pools free provider tiers, and starts it on localhost:20128. Create a key in its dashboard, then run `./free-setup.sh YOUR-KEY` to wire this app to it. Non-Claude models (like `auto`) run without extended thinking and web search. Keep the router port closed to the internet.

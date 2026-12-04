@@ -405,7 +405,7 @@ def model_table():
     dflt = default_model(out)
     chosen = get_json("enabled_models")
     for m in out:
-        m["enabled"] = (m["id"] in chosen) if isinstance(chosen, list) else m["newest"]
+        m["enabled"] = (m["id"] in chosen) if isinstance(chosen, list) else (m["newest"] or (m["family"] == "other" and api_base() != "https://api.anthropic.com"))
         if m["id"] == dflt:
             m["enabled"] = True
     return out, detected
@@ -554,7 +554,7 @@ def detect_models(key: str, base: str = None):
         return None, f"{where} rejected this key (401){': ' + why if why else ''}.{stars} Check it and paste again."
     if resp.status in (404, 405, 501) and (base or api_base()) != "https://api.anthropic.com":
         # Many proxies only forward /v1/messages and have no model list. Use the built-in list.
-        return [dict(m) for m in FALLBACK_MODELS], None
+        return [{"id": "auto", "label": "Auto (router picks a model)", "created": "9"}] + [dict(m) for m in FALLBACK_MODELS], None
     if resp.status == 403:
         return None, "This key is not allowed to list models (403)."
     if resp.status != 200:
@@ -1429,6 +1429,9 @@ class Handler(BaseHTTPRequestHandler):
             return self.err(400, "Nothing to reply to.")
 
         mt = max_tokens()
+        non_claude = not str(model).startswith("claude")
+        if non_claude:
+            opts = dict(opts, thinking=False, search=False)  # free routers do not support these
         body = {"model": model, "max_tokens": mt, "system": system_prompt(model, chat, opts), "messages": history, "stream": True}
         if opts.get("thinking"):
             tb = thinking_budget()
