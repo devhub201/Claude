@@ -493,7 +493,8 @@ def _conn(timeout, base=None):
 
 
 def api_base() -> str:
-    return (get_setting("api_base") or API_BASE).strip().rstrip("/")
+    b = (get_setting("api_base") or API_BASE).strip().rstrip("/")
+    return b[:-3].rstrip("/") if b.endswith("/v1") else b      # people paste the Claude Code style base (.../v1); the app adds /v1 itself
 
 
 def clean_key(k) -> str:
