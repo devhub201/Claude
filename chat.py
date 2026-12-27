@@ -62,7 +62,7 @@ API_BASE = (env("CHAT_API_BASE") or env("ANTHROPIC_BASE_URL") or "https://api.an
 ENV_MODEL = env("CHAT_MODEL", "claude-sonnet-5-5")
 ENV_BUDGET = int(env("CHAT_BUDGET", "50000000"))
 DATA = Path(env("CHAT_DATA", str(HERE / "data")))
-DEFAULT_NAME = "Claude"
+DEFAULT_NAME = "Clause"
 
 FALLBACK_MODELS = [
     {"id": "claude-sonnet-5-5", "label": "Sonnet 5.5", "created": "3"},

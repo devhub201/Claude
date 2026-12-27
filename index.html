@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark light">
-<script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<script>document.documentElement.dataset.theme="paper";try{var t=localStorage.getItem("theme3");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <title>{{NAME}}</title>
 <link rel="icon" href="/favicon.png" type="image/png">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/icon-192.png">
-<meta name="theme-color" content="#0D0A10">
+<meta name="theme-color" content="#F5F6F4">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root,:root[data-theme="ember"]{
   --bg:#0D0A10; --bg2:#17101C; --panel:rgba(30,22,36,.66); --solid:#1B1321; --ink:#F7F0EC; --muted:#AB9CA3; --line:rgba(255,255,255,.09);
@@ -361,6 +361,72 @@ body.artopen #art{display:flex}
 .mem p{margin:0;flex:1;overflow-wrap:anywhere}
 .linkrow{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line);color:var(--ink);text-decoration:none;text-align:left;width:100%}
 .linkrow:first-of-type{border-top:0}.linkrow span:first-child{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.linkrow small{color:var(--muted)}
+
+/* ---- Clause look: calm paper + night. Flat surfaces, serif reading text, centred composer ---- */
+:root[data-theme="paper"]{
+  --bg:#F5F6F4; --bg2:#F5F6F4; --panel:#FFFFFF; --solid:#FFFFFF; --ink:#171A1C; --muted:#68707A; --line:rgba(23,26,28,.11);
+  --acc1:#0F766E; --acc2:#0F766E; --on-acc:#FFFFFF; --orb-hi:#0F766E; --hover:rgba(23,26,28,.05); --danger:#B42318;
+  --code-bg:#14181B; --code-ink:#E7ECEA; --code-line:rgba(255,255,255,.1); --scheme:light; --grad:#0F766E; --side-bg:#EEF0ED;
+  --t-com:#8A9690; --t-str:#8FD9A8; --t-num:#F2C46B; --t-kw:#F28FA8; --t-fn:#7CC4EE;
+}
+:root[data-theme="night"]{
+  --bg:#131517; --bg2:#131517; --panel:#1B1E21; --solid:#1B1E21; --ink:#ECEFEE; --muted:#9AA3A0; --line:rgba(255,255,255,.1);
+  --acc1:#4FC3B0; --acc2:#4FC3B0; --on-acc:#06231F; --orb-hi:#4FC3B0; --hover:rgba(255,255,255,.06); --danger:#FF8A80;
+  --code-bg:#0C0E0F; --code-ink:#E4EAE8; --code-line:rgba(255,255,255,.09); --scheme:dark; --grad:#4FC3B0; --side-bg:#17191B;
+}
+:root[data-theme="paper"],:root[data-theme="night"]{--ui:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--read:"Iowan Old Style","Charter","Georgia","Noto Serif",serif;--col:720px}
+[data-theme="paper"] body::before,[data-theme="night"] body::before{display:none}
+[data-theme="paper"] aside,[data-theme="night"] aside{background:var(--side-bg);-webkit-backdrop-filter:none;backdrop-filter:none}
+[data-theme="paper"] .orb,[data-theme="night"] .orb{box-shadow:none;background:var(--acc1);width:var(--s,22px);height:var(--s,22px)}
+[data-theme="paper"] .orb.live,[data-theme="night"] .orb.live{animation:breathe 1.5s ease-in-out infinite}
+[data-theme="paper"] .brand,[data-theme="night"] .brand{font-family:var(--read);font-weight:600;letter-spacing:-.01em;font-size:1.3rem}
+[data-theme="paper"] .new,[data-theme="night"] .new{background:var(--solid);color:var(--ink);border:1px solid var(--line);box-shadow:none;font-weight:550}
+[data-theme="paper"] .new:hover,[data-theme="night"] .new:hover{background:var(--hover);transform:none;box-shadow:none}
+[data-theme="paper"] .btn,[data-theme="night"] .btn{box-shadow:none;border-radius:12px}
+[data-theme="paper"] .btn:hover,[data-theme="night"] .btn:hover{box-shadow:none;transform:none;filter:brightness(1.08)}
+[data-theme="paper"] .row.on,[data-theme="night"] .row.on{background:var(--hover)}
+[data-theme="paper"] .row.on::before,[data-theme="night"] .row.on::before{display:none}
+[data-theme="paper"] .login-card,[data-theme="night"] .login-card,[data-theme="paper"] .set,[data-theme="night"] .set,[data-theme="paper"] #modelBtn,[data-theme="night"] #modelBtn{-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}
+[data-theme="paper"] .login-card h1,[data-theme="night"] .login-card h1,[data-theme="paper"] .hero h2,[data-theme="night"] .hero h2{font-family:var(--read);font-weight:500;letter-spacing:-.02em}
+[data-theme="paper"] .login-card .orb,[data-theme="night"] .login-card .orb{animation:none}
+/* messages: reply is plain serif text across the column, yours is a quiet bubble */
+[data-theme="paper"] .msg.bot>.orb,[data-theme="night"] .msg.bot>.orb{display:none}
+[data-theme="paper"] .msg.bot,[data-theme="night"] .msg.bot{gap:0}
+[data-theme="paper"] .prose,[data-theme="night"] .prose{font-family:var(--read);font-size:calc(var(--fs,16px)*1.08);line-height:1.72}
+[data-theme="paper"] .prose h1,[data-theme="paper"] .prose h2,[data-theme="paper"] .prose h3,[data-theme="paper"] .prose h4,[data-theme="night"] .prose h1,[data-theme="night"] .prose h2,[data-theme="night"] .prose h3,[data-theme="night"] .prose h4{font-family:var(--ui);font-weight:600}
+[data-theme="paper"] .prose code,[data-theme="night"] .prose code{font-family:var(--mono)}
+[data-theme="paper"] .prose blockquote,[data-theme="night"] .prose blockquote{border-left-color:var(--line)}
+[data-theme="paper"] .msg.user .bub,[data-theme="night"] .msg.user .bub{background:var(--hover);border:1px solid var(--line);border-radius:18px;font-family:var(--ui)}
+[data-theme="paper"] .code,[data-theme="night"] .code{border-radius:12px}
+[data-theme="paper"] .code .bar span::before,[data-theme="night"] .code .bar span::before{background:var(--acc1)}
+[data-theme="paper"] .code .bar,[data-theme="night"] .code .bar{font-family:var(--ui)}
+/* home */
+[data-theme="paper"] .bigorb,[data-theme="night"] .bigorb{display:none}
+[data-theme="paper"] .hero,[data-theme="night"] .hero{justify-content:center;gap:6px}
+[data-theme="paper"] .hero h2,[data-theme="night"] .hero h2{font-size:clamp(2rem,5.5vw,2.8rem);line-height:1.12}
+[data-theme="paper"] .cards,[data-theme="night"] .cards{grid-template-columns:1fr;max-width:560px;gap:0;margin-top:26px;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--solid)}
+[data-theme="paper"] .card,[data-theme="night"] .card{flex-direction:row;align-items:center;gap:14px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;padding:14px 16px;-webkit-backdrop-filter:none;backdrop-filter:none}
+[data-theme="paper"] .card:last-child,[data-theme="night"] .card:last-child{border-bottom:0}
+[data-theme="paper"] .card:hover,[data-theme="night"] .card:hover{transform:none;box-shadow:none;background:var(--hover);border-color:var(--line)}
+[data-theme="paper"] .card::after,[data-theme="night"] .card::after{display:none}
+[data-theme="paper"] .card .ic,[data-theme="night"] .card .ic{background:var(--hover);color:var(--acc1);margin:0;flex:none;border-radius:10px}
+/* composer */
+[data-theme="paper"] .box,[data-theme="night"] .box{background:var(--solid);border-radius:22px;border:1px solid var(--line);box-shadow:0 1px 2px rgba(0,0,0,.04),0 8px 28px rgba(0,0,0,.06);-webkit-backdrop-filter:none;backdrop-filter:none}
+[data-theme="night"] .box{box-shadow:0 8px 28px rgba(0,0,0,.35)}
+[data-theme="paper"] .box:focus-within,[data-theme="night"] .box:focus-within{border-color:color-mix(in srgb,var(--acc1) 55%,var(--line));box-shadow:0 0 0 3px color-mix(in srgb,var(--acc1) 16%,transparent),0 8px 28px rgba(0,0,0,.08)}
+[data-theme="paper"] #send,[data-theme="night"] #send{box-shadow:none;border-radius:12px;width:40px;height:40px}
+[data-theme="paper"] #send:hover:not(:disabled),[data-theme="night"] #send:hover:not(:disabled){transform:none;filter:brightness(1.1)}
+[data-theme="paper"] .tchip,[data-theme="night"] .tchip{background:transparent}
+[data-theme="paper"] .tchip[aria-pressed="true"],[data-theme="night"] .tchip[aria-pressed="true"]{background:color-mix(in srgb,var(--acc1) 12%,transparent);border-color:color-mix(in srgb,var(--acc1) 55%,transparent)}
+[data-theme="paper"] .pop .tick,[data-theme="night"] .pop .tick{box-shadow:none}
+[data-theme="paper"] .pop,[data-theme="night"] .pop{box-shadow:0 12px 40px rgba(0,0,0,.14)}
+[data-theme="paper"] .tab.on,[data-theme="night"] .tab.on{background:var(--hover);box-shadow:none}
+[data-theme="paper"] .chip,[data-theme="night"] .chip{background:var(--hover);border-color:var(--line)}
+[data-theme="paper"] .thinking i,[data-theme="night"] .thinking i{background:var(--muted)}
+[data-theme="paper"] .acts button,[data-theme="night"] .acts button{color:var(--muted)}
+[data-theme="paper"] dialog::backdrop{background:rgba(20,24,26,.35)}
+[data-theme="paper"] .toast,[data-theme="night"] .toast{box-shadow:0 8px 28px rgba(0,0,0,.16)}
+@media (max-width:899px){[data-theme="paper"] .cards,[data-theme="night"] .cards{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -369,7 +435,7 @@ body.artopen #art{display:flex}
   <form class="login-card" id="loginForm">
     <span class="orb"></span>
     <h1 class="brandname">{{NAME}}</h1>
-    <p>Your private Claude chat.</p>
+    <p>Your private chat.</p>
     <input class="field" id="pw" type="password" autocomplete="current-password" placeholder="Password" aria-label="Password" required>
     <div class="err" id="loginErr" role="alert"></div>
     <button class="btn" type="submit">Sign in</button>
@@ -869,10 +935,10 @@ col.addEventListener("click", async e => {
 /* theme switcher */
 function applyTheme(t) {
   document.documentElement.dataset.theme = t;
-  try { localStorage.setItem("theme", t); } catch (_) {}
+  try { localStorage.setItem("theme3", t); } catch (_) {}
   document.querySelectorAll("[data-theme-pick]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themePick === t)));
 }
-applyTheme(document.documentElement.dataset.theme || "ember");
+applyTheme(document.documentElement.dataset.theme || "paper");
 
 /* hero orb follows the pointer, cards get a spotlight */
 thread.addEventListener("pointermove", e => {
@@ -1008,7 +1074,7 @@ function renderArt() {
 }
 window.addEventListener("message", e => {
   if (!artFrame || e.source !== artFrame.el.contentWindow || !e.data || !e.data.ready) return;
-  artFrame.el.contentWindow.postMessage({ kind: artFrame.a.type, code: artFrame.a.code, dark: document.documentElement.dataset.theme !== "daylight" }, "*");
+  artFrame.el.contentWindow.postMessage({ kind: artFrame.a.type, code: artFrame.a.code, dark: !["daylight", "paper"].includes(document.documentElement.dataset.theme) }, "*");
 });
 $("#artClose").addEventListener("click", closeArt);
 $("#artSeg").addEventListener("click", e => { const b = e.target.closest("[data-av]"); if (b && state.panel) { state.panel.view = b.dataset.av; renderArt(); } });
@@ -1094,10 +1160,10 @@ async function showSettings(tab) {
     const [s, u] = await Promise.all([api("GET", "/api/settings"), tab === "usage" ? api("GET", "/api/usage") : null]);
     if (state.view !== "settings" || state.tab !== tab) return;
     state.settings = s; $("#pane").innerHTML = PANES[tab](s, u);
-    if (tab === "appearance") applyTheme(document.documentElement.dataset.theme || "ember");
+    if (tab === "appearance") applyTheme(document.documentElement.dataset.theme || "paper");
   } catch (e) { $("#pane").innerHTML = '<section class="set"><p class="note bad">' + esc(e.message) + "</p></section>"; }
 }
-function rerender(s) { state.settings = s; $("#pane").innerHTML = PANES[state.tab](s); if (state.tab === "appearance") applyTheme(document.documentElement.dataset.theme || "ember"); }
+function rerender(s) { state.settings = s; $("#pane").innerHTML = PANES[state.tab](s); if (state.tab === "appearance") applyTheme(document.documentElement.dataset.theme || "paper"); }
 
 const PANES = {
   general(s) {
@@ -1136,7 +1202,7 @@ const PANES = {
   appearance() {
     const th = (id, name, g) => '<button class="swatch" data-theme-pick="' + id + '" aria-pressed="false"><i style="background:' + g + '"></i>' + name + "</button>";
     return '<section class="set"><h3>Theme</h3><span class="hint">Saved on this device.</span><div class="themes">' +
-      th("ember", "Ember", "linear-gradient(135deg,#FF8A1F,#FF3D77)") + th("aurora", "Aurora", "linear-gradient(135deg,#7B5CF5,#3B6FEA)") + th("daylight", "Daylight", "linear-gradient(135deg,#FFF1CC,#FF7A1A)") + "</div></section>" +
+      th("paper", "Paper", "#F5F6F4") + th("night", "Night", "#131517") + th("ember", "Ember", "linear-gradient(135deg,#FF8A1F,#FF3D77)") + th("aurora", "Aurora", "linear-gradient(135deg,#7B5CF5,#3B6FEA)") + th("daylight", "Daylight", "linear-gradient(135deg,#FFF1CC,#FF7A1A)") + "</div></section>" +
       '<section class="set"><h3>Reading</h3>' +
       '<div class="line"><div><b>Text size</b><span class="hint" style="margin:0"><output id="fsOut">' + state.fs + '</output> px</span></div><input type="range" id="fsIn" min="14" max="21" step="1" value="' + state.fs + '" aria-label="Text size"></div>' +
       '<div class="line"><div><b>Enter sends the message</b><span class="hint" style="margin:0">Off: Enter adds a new line, use the send button. On phones this is off by default.</span></div>' + sw('id="enterSw"', state.enterSends) + "</div></section>";
