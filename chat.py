@@ -1156,9 +1156,10 @@ class Handler(BaseHTTPRequestHandler):
             if not rate_ok("key:" + self.ip(), 10, 60):
                 return self.err(429, "Too many attempts. Wait a minute.")
             key = clean_key(body.get("key", ""))
-            if not key.startswith("sk-"):
-                return self.err(400, "That does not look like an API key (it should start with sk-).")
             base = str(body.get("base", "")).strip().rstrip("/")
+            custom = bool((base or api_base()).rstrip("/").removesuffix("/v1") != "https://api.anthropic.com")
+            if not (key.startswith("sk-") or (custom and re.match(r"^[A-Za-z0-9_.\-:]{8,300}$", key))):
+                return self.err(400, "That does not look like an API key (Anthropic keys start with sk-; keys from another provider need a custom API base URL).")
             if base and not re.match(r"^https?://[^\s/]+(/\S*)?$", base):
                 return self.err(400, "The API base URL must look like https://host.")
             models, e = detect_models(key, base or None)

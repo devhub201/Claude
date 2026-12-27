@@ -218,6 +218,10 @@ def main():
         # ---- key management ----
         s, j = c.req("POST", "/api/settings/key", {"key": "not-a-key"})
         assert s == 400
+        s, j = c.req("POST", "/api/settings/key", {"key": "cc_abcdefgh12345", "base": "https://api.anthropic.com"})
+        assert s == 400 and "sk-" in j["error"], j          # other providers' keys need a custom base URL
+        s, j = c.req("POST", "/api/settings/key", {"key": "cc_abcdefgh12345"})
+        assert s == 400 and "sk-" not in j["error"], j       # custom base (the mock): format accepted, the provider rejects it
         s, j = c.req("POST", "/api/settings/key", {"key": "sk-wrong"})
         assert s == 400 and "rejected" in j["error"]
         s, j = c.req("POST", "/api/models/refresh", {})
