@@ -666,6 +666,8 @@ def open_upstream(body: dict, timeout=180, key=None):
         if r2.status == 200:
             set_setting("api_style", "openai")
             return c2, r2
+        if r2.status != 404:                  # the gateway did answer /chat/completions: show its real error, not the old 404
+            return c2, r2
         c2.close()
         return http.client.HTTPConnection("localhost"), _Buf(resp.status, raw)
     return conn, resp
