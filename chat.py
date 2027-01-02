@@ -501,7 +501,147 @@ def clean_key(k) -> str:
     return str(k or "").strip().strip("'\"").strip()
 
 
+class _Buf:
+    """A finished response held in memory (status + body), same read() as http.client."""
+    def __init__(self, status, data: bytes):
+        self.status, self._d = status, data
+
+    def read(self):
+        return self._d
+
+    def readline(self):
+        return b""
+
+
+def _oai_content(c):
+    """Anthropic content (str or blocks) -> OpenAI content (str or parts)."""
+    if isinstance(c, str):
+        return c
+    parts = []
+    for b in c or []:
+        if b.get("type") == "text":
+            parts.append({"type": "text", "text": b.get("text", "")})
+        elif b.get("type") == "image" and (b.get("source") or {}).get("type") == "base64":
+            src = b["source"]
+            parts.append({"type": "image_url", "image_url": {"url": f"data:{src.get('media_type', 'image/png')};base64,{src.get('data', '')}"}})
+        elif b.get("type") == "document":
+            parts.append({"type": "text", "text": "[document attached]"})
+    if all(p["type"] == "text" for p in parts):
+        return "\n\n".join(p["text"] for p in parts)
+    return parts
+
+
+def to_openai_body(body: dict) -> dict:
+    msgs = []
+    if body.get("system"):
+        sysv = body["system"]
+        if not isinstance(sysv, str):
+            sysv = "\n\n".join(b.get("text", "") for b in sysv if b.get("type") == "text")
+        msgs.append({"role": "system", "content": sysv})
+    for m in body.get("messages", []):
+        msgs.append({"role": m["role"], "content": _oai_content(m.get("content"))})
+    out = {"model": body["model"], "messages": msgs, "max_tokens": body.get("max_tokens", 4096), "stream": bool(body.get("stream"))}
+    return out
+
+
+class _OAIStream:
+    """Reads an OpenAI chat.completions SSE stream and yields Anthropic-style SSE lines."""
+    def __init__(self, resp):
+        self.resp, self.status, self.q, self.started, self.done = resp, 200, [], False, False
+        self.think_open, self.text_open, self.out_tok, self.in_tok, self.stop = False, False, 0, 0, "end_turn"
+
+    def _put(self, obj):
+        self.q.append(("data: " + json.dumps(obj) + "\n").encode())
+        self.q.append(b"\n")
+
+    def readline(self):
+        while not self.q and not self.done:
+            line = self.resp.readline()
+            if not line:
+                self._finish()
+                break
+            line = line.decode("utf-8", "replace").strip()
+            if not line.startswith("data:"):
+                continue
+            data = line[5:].strip()
+            if data == "[DONE]":
+                self._finish()
+                break
+            try:
+                ev = json.loads(data)
+            except Exception:
+                continue
+            if ev.get("error"):
+                self._put({"type": "error", "error": {"message": str((ev["error"] or {}).get("message") or ev["error"])[:300]}})
+                self.done = True
+                break
+            if not self.started:
+                self.started = True
+                self._put({"type": "message_start", "message": {"usage": {"input_tokens": 0, "output_tokens": 0}}})
+            u = ev.get("usage")
+            if u:
+                self.in_tok = int(u.get("prompt_tokens", 0) or 0)
+                self.out_tok = int(u.get("completion_tokens", 0) or 0)
+            for ch in ev.get("choices") or []:
+                d = ch.get("delta") or {}
+                rc = d.get("reasoning_content") or d.get("reasoning")
+                if rc:
+                    self._put({"type": "content_block_delta", "index": 0, "delta": {"type": "thinking_delta", "thinking": rc}})
+                if d.get("content"):
+                    self._put({"type": "content_block_delta", "index": 1, "delta": {"type": "text_delta", "text": d["content"]}})
+                    self.out_tok = max(self.out_tok, 1)
+                if ch.get("finish_reason"):
+                    self.stop = "max_tokens" if ch["finish_reason"] == "length" else "end_turn"
+        return self.q.pop(0) if self.q else b""
+
+    def _finish(self):
+        if self.done:
+            return
+        self.done = True
+        if not self.started:
+            self._put({"type": "message_start", "message": {"usage": {}}})
+        self._put({"type": "message_delta", "delta": {"stop_reason": self.stop}, "usage": {"output_tokens": self.out_tok}})
+        self._put({"type": "message_stop"})
+
+    def read(self):
+        return b""
+
+
+def _open_openai(body: dict, timeout, key):
+    conn, prefix = _conn(timeout)
+    ob = to_openai_body(body)
+    if ob["stream"]:
+        ob["stream_options"] = {"include_usage": True}
+    kk = clean_key(key or api_key())
+    hdr = {"authorization": "Bearer " + kk, "content-type": "application/json", "accept": "text/event-stream" if ob["stream"] else "application/json"}
+    conn.request("POST", prefix + "/v1/chat/completions", body=json.dumps(ob).encode(), headers=hdr)
+    resp = conn.getresponse()
+    if resp.status == 400 and ob.get("stream_options"):      # some gateways reject stream_options; retry without
+        resp.read()
+        conn.close()
+        ob.pop("stream_options")
+        conn, prefix = _conn(timeout)
+        conn.request("POST", prefix + "/v1/chat/completions", body=json.dumps(ob).encode(), headers=hdr)
+        resp = conn.getresponse()
+    if resp.status != 200:
+        return conn, resp
+    if ob["stream"]:
+        return conn, _OAIStream(resp)
+    j = json.loads(resp.read().decode("utf-8", "replace") or "{}")
+    conn.close()
+    msg = ((j.get("choices") or [{}])[0].get("message") or {})
+    u = j.get("usage") or {}
+    out = {"content": [{"type": "text", "text": msg.get("content") or ""}],
+           "usage": {"input_tokens": int(u.get("prompt_tokens", 0) or 0), "output_tokens": int(u.get("completion_tokens", 0) or 0)}}
+    return http.client.HTTPConnection("localhost"), _Buf(200, json.dumps(out).encode())
+
+
 def open_upstream(body: dict, timeout=180, key=None):
+    """Talk Anthropic /v1/messages. Gateways that only offer OpenAI /v1/chat/completions are detected
+    (404/405 on /v1/messages) and then used through a translator; the choice is remembered."""
+    style = get_setting("api_style") or "auto"
+    if style == "openai":
+        return _open_openai(body, timeout, key)
     conn, prefix = _conn(timeout)
     conn.request(
         "POST",
@@ -515,7 +655,20 @@ def open_upstream(body: dict, timeout=180, key=None):
             "accept": "text/event-stream" if body.get("stream") else "application/json",
         },
     )
-    return conn, conn.getresponse()
+    resp = conn.getresponse()
+    if style == "auto" and resp.status in (404, 405) and api_base() != "https://api.anthropic.com":
+        raw = resp.read()
+        conn.close()
+        try:
+            c2, r2 = _open_openai(body, timeout, key)
+        except Exception:
+            return http.client.HTTPConnection("localhost"), _Buf(resp.status, raw)
+        if r2.status == 200:
+            set_setting("api_style", "openai")
+            return c2, r2
+        c2.close()
+        return http.client.HTTPConnection("localhost"), _Buf(resp.status, raw)
+    return conn, resp
 
 
 def upstream_error(resp) -> str:
@@ -1167,6 +1320,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self.err(400, e)
             if "base" in body:
                 set_setting("api_base", base)
+                del_setting("api_style")          # new gateway: detect Anthropic vs OpenAI format again
             set_setting("api_key", key)
             save_models(models)
             return self.send_json(200, settings_payload())
