@@ -338,12 +338,22 @@ def run(args, timeout_default=60):
     ROOT.mkdir(parents=True, exist_ok=True)
     env = {k: os.environ[k] for k in ("PATH", "HOME", "LANG", "TERM", "TMPDIR", "PREFIX", "SHELL") if k in os.environ}
     env.setdefault("TERM", "dumb")
-    sh = "bash" if any(os.access(os.path.join(p, "bash"), os.X_OK) for p in env.get("PATH", "").split(":")) else "sh"
-    try:
-        p = subprocess.Popen([sh, "-c", cmd], cwd=str(ROOT), env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                             stdin=subprocess.DEVNULL, start_new_session=True)
-    except OSError as e:
-        return False, f"Could not start: {e}"
+    # Try several shells: on some phones PATH has no bash, or the first candidate is not executable for this app.
+    cands = []
+    for c in ("bash", "sh", os.environ.get("SHELL", ""), os.path.join(os.environ.get("PREFIX", ""), "bin", "sh") if os.environ.get("PREFIX") else "", "/system/bin/sh", "/bin/sh"):
+        if c and c not in cands:
+            cands.append(c)
+    p, errs = None, []
+    for sh in cands:
+        try:
+            p = subprocess.Popen([sh, "-c", cmd], cwd=str(ROOT), env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                                 stdin=subprocess.DEVNULL, start_new_session=True)
+            break
+        except OSError as e:
+            errs.append(f"{sh}: {e.strerror or e}")
+    if p is None:
+        return False, ("Could not start any shell.\n" + "\n".join(errs) +
+                       f"\nPATH={env.get('PATH', '(unset)')}\nHOME={env.get('HOME', '(unset)')}\nfolder={ROOT}")
     try:
         out, _ = p.communicate(timeout=t)
         note = f"[exit code {p.returncode}]"
