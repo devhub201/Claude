@@ -56,6 +56,11 @@ class H(BaseHTTPRequestHandler):
         if not body.get("stream"):
             return self.reply_json(200, {"content": [{"type": "text", "text": "Wings Debug Help"}], "usage": {"input_tokens": 30, "output_tokens": 5}})
         text = REPLY * (6 if "SLOW" in last else 1)
+        if "TOOLDEMO" in last or last.startswith("Tool result"):
+            if last.startswith("Tool result"):
+                text = "The command said: " + last.split("\n\n", 1)[-1].split("\n")[0]
+            else:
+                text = 'Checking now.\n<tool>{"name":"run","args":{"command":"echo agent-ok"}}</tool>'
         if "ARTIFACT" in last:
             text = ("Stopwatch ready.\n\n<artifact id=\"clock\" type=\"html\" title=\"Clock\">\n<!doctype html><html><body style=\"background:#123\"><h1 id=\"t\">hello artifact</h1>"
                     "<script>document.getElementById('t').textContent='script ran'</script></body></html>\n</artifact>\n\nOpen it in the panel.")

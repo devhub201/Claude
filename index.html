@@ -328,6 +328,16 @@ details.think summary::-webkit-details-marker{display:none}
 details.think summary::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--grad)}
 details.think.live summary::before{animation:breathe 1.2s ease-in-out infinite}
 details.think .tb{padding:2px 14px 12px;color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere;max-height:320px;overflow-y:auto;line-height:1.55}
+.tool{margin:6px 0;border:1px solid var(--line,#ddd);border-radius:12px;background:var(--card,transparent);font-size:.86rem;overflow:hidden}
+.tool summary{display:flex;gap:8px;align-items:center;padding:8px 10px;cursor:pointer;list-style:none}
+.tool summary::-webkit-details-marker{display:none}
+.tool .ti{display:inline-flex;opacity:.7}.tool summary b{font-weight:600}
+.tool summary code{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted);font-size:.8rem}
+.tool summary em{font-style:normal;color:var(--muted);font-size:.78rem;white-space:nowrap}
+.tool.s-running summary em,.tool.s-approval summary em{color:#b7791f}.tool.s-error summary em,.tool.s-denied summary em{color:#c0392b}.tool.s-done summary em{color:#2f855a}
+.tool .tb{padding:0 10px 10px}.tool pre{margin:6px 0 0;padding:8px 10px;border-radius:8px;background:rgba(127,127,127,.12);white-space:pre-wrap;word-break:break-word;font-size:.78rem;max-height:240px;overflow:auto}
+.tool .ask{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.tool .ask button{border:1px solid var(--line,#ccc);background:transparent;color:inherit;border-radius:999px;padding:8px 14px;font:inherit;font-size:.85rem;cursor:pointer}
+.tool .ask button:first-child{background:#0f766e;border-color:#0f766e;color:#fff}.tool .ask button.no{color:#c0392b}.tool .ask button:disabled{opacity:.5}
 .srch{display:flex;gap:8px;align-items:center;margin:2px 0 8px;color:var(--muted);font-size:.88rem}
 .srch .orb{--s:9px}
 .src{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
@@ -645,12 +655,30 @@ function botEl(text, opts = {}) {
   decorate(d, opts.extra || {}, !!opts.live);
   return d;
 }
+const TOOL_LABEL = { run: "Run command", web_search: "Web search", fetch_url: "Read page", read_file: "Read file", write_file: "Write file", list_files: "List files", load_skill: "Use skill", save_skill: "Save skill" };
+function toolCard(t) {
+  const a = t.args || {}, st = t.status || "running";
+  const main = t.name === "run" ? "$ " + (a.command || "") : t.name === "web_search" ? (a.query || "") : t.name === "fetch_url" ? (a.url || "") : (a.path || a.name || "");
+  const stx = { running: "running...", approval: "waiting for you", done: "done", error: "failed", denied: "denied" }[st] || st;
+  let h = '<details class="tool s-' + st + '"' + (st === "approval" ? " open" : "") + '><summary><span class="ti">' + I_TERM + "</span><b>" + esc(TOOL_LABEL[t.name] || t.name) + "</b><code>" + esc(String(main).slice(0, 90)) + "</code><em>" + stx + "</em></summary>";
+  h += '<div class="tb"><pre class="cmd">' + esc(t.name === "run" || t.name === "web_search" || t.name === "fetch_url" ? main : JSON.stringify(a, null, 1).slice(0, 1500)) + "</pre>";
+  if (t.output) h += '<pre class="out">' + esc(t.output) + "</pre>";
+  if (st === "approval") h += '<div class="ask"><button data-tool-allow="' + t.id + '">Allow</button><button data-tool-always="' + t.id + '">Always allow</button><button data-tool-deny="' + t.id + '" class="no">Deny</button></div>';
+  return h + "</div></details>";
+}
+document.addEventListener("click", async e => {
+  const b = e.target.closest("[data-tool-allow],[data-tool-always],[data-tool-deny]"); if (!b) return;
+  const id = b.dataset.toolAllow || b.dataset.toolAlways || b.dataset.toolDeny, allow = !b.dataset.toolDeny, always = !!b.dataset.toolAlways;
+  b.closest(".ask").querySelectorAll("button").forEach(x => x.disabled = true);
+  try { await api("POST", "/api/tools/" + id, { allow, always }); } catch (err) { toast(err.message); }
+});
 function decorate(el, ex, live) {
   const pre = el.querySelector(".pre");
   let h = "";
   if (ex.thinking || live && state.think) h += '<details class="think' + (live ? " live" : "") + '"' + (live ? " open" : "") + "><summary>" + (live ? "Thinking..." : "Thought process") + '</summary><div class="tb">' + esc(ex.thinking || "") + "</div></details>";
   if (live && ex.query) h += '<div class="srch"><span class="orb live"></span>Searching the web' + (ex.query ? ": " + esc(ex.query) : "") + "</div>";
   else if (!live && ex.queries && ex.queries.length) h += '<div class="srch">Searched: ' + ex.queries.map(esc).join(" · ") + "</div>";
+  if (ex.tools && ex.tools.length) h += ex.tools.map(toolCard).join("");
   pre.innerHTML = h;
   const src = el.querySelector(".src");
   src.innerHTML = ex.sources && ex.sources.length ? '<div class="lbl">Sources</div>' + ex.sources.map(x => '<a href="' + esc(x.url) + '" target="_blank" rel="noopener noreferrer" title="' + esc(x.url) + '"><span>' + esc(x.title) + "</span></a>").join("") : "";
@@ -783,7 +811,7 @@ async function send(textArg, regen = false) {
     }
     document.querySelectorAll(".acts").forEach(a => a.remove());
     const bot = botEl("", { live: true, extra: {} }); col.appendChild(bot); toBottom();
-    const live = { thinking: "", sources: [], query: "", queries: [] };
+    const live = { thinking: "", sources: [], query: "", queries: [], tools: [] };
     const paintExtra = () => { decorate(bot, live, true); };
     const prose = bot.querySelector(".prose"), orb = bot.querySelector(".orb");
     prose.classList.add("streaming"); if (!regen && navigator.vibrate) navigator.vibrate(8);
@@ -799,7 +827,7 @@ async function send(textArg, regen = false) {
 
     state.ctrl = new AbortController();
     const url = "/api/chats/" + state.chatId + (regen ? "/regenerate" : "/messages");
-    const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json", "X-Chat": "1" }, body: JSON.stringify(regen ? { model: state.model, thinking: state.think, search: state.search, style: state.style } : { content: text, model: state.model, thinking: state.think, search: state.search, style: state.style, attachments: atts.map(a => a.id) }), signal: state.ctrl.signal })
+    const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json", "X-Chat": "1" }, body: JSON.stringify(regen ? { model: state.model, thinking: state.think, search: state.search, agent: state.agent, style: state.style } : { content: text, model: state.model, thinking: state.think, search: state.search, agent: state.agent, style: state.style, attachments: atts.map(a => a.id) }), signal: state.ctrl.signal })
       .catch(e => { if (e.name === "AbortError") return null; throw e; });
     if (res && !res.ok) {
       let msg = "Request failed (" + res.status + ")"; try { msg = (await res.json()).error || msg; } catch (_) {}
@@ -822,6 +850,8 @@ async function send(textArg, regen = false) {
             if (ev.th) { live.thinking += ev.th; const tb = bot.querySelector("details.think .tb"); if (tb) { tb.textContent = live.thinking; tb.scrollTop = tb.scrollHeight; } else paintExtra(); }
             if (ev.searching !== undefined) { live.query = ev.searching; if (ev.searching && !live.queries.includes(ev.searching)) live.queries.push(ev.searching); paintExtra(); }
             if (ev.sources) { live.sources = live.sources.concat(ev.sources); live.query = ""; paintExtra(); }
+            if (ev.tool) { live.tools.push(ev.tool); paintExtra(); }
+            if (ev.tool_result) { const t = live.tools.find(x => x.id === ev.tool_result.id); if (t) { t.status = ev.tool_result.status; t.output = ev.tool_result.output; } paintExtra(); }
             if (ev.search_error) toast("Web search failed: " + ev.search_error);
             if (ev.error) failed = ev.error;
             if (ev.done) doneInfo = ev;
@@ -833,7 +863,7 @@ async function send(textArg, regen = false) {
     if (raf) cancelAnimationFrame(raf); prose.classList.remove("streaming"); orb.classList.remove("live");
     const stopped = !res || (!doneInfo && !failed);
     if (buf.trim()) {
-      const extra = {}; if (live.thinking) extra.thinking = live.thinking; if (live.sources.length) extra.sources = live.sources; if (live.queries.length) extra.queries = live.queries;
+      const extra = {}; if (live.thinking) extra.thinking = live.thinking; if (live.sources.length) extra.sources = live.sources; if (live.queries.length) extra.queries = live.queries; if (live.tools.length) extra.tools = live.tools;
       state.msgs.push({ role: "assistant", content: buf, cut: !!(stopped || failed || (doneInfo && doneInfo.cut)), extra });
       const mi = state.msgs.length - 1; bot.dataset.i = mi; prose.innerHTML = md(buf, mi); decorate(bot, extra, false);
       if (!regen) { state.atts = []; renderAtts(); }
@@ -968,6 +998,7 @@ const STYLE_FALLBACK = [{ id: "normal", label: "Normal" }, { id: "concise", labe
 const I_THINK = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0-3 11.2V17h6v-2.8A6 6 0 0 0 12 3zM9.5 21h5"/></svg>';
 const I_SEARCH = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>';
 const I_STYLE = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h10M4 17h14"/></svg>';
+const I_TERM = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17l6-6-6-6M12 19h8"/></svg>';
 const I_FOLDER = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>';
 function styleList() { return state.styles.length ? state.styles : STYLE_FALLBACK; }
 function renderTools() {
@@ -975,6 +1006,7 @@ function renderTools() {
   $("#tools").innerHTML =
     '<button type="button" class="tchip" data-tool="think" aria-pressed="' + state.think + '">' + I_THINK + "<span>Think</span></button>" +
     '<button type="button" class="tchip" data-tool="search" aria-pressed="' + state.search + '">' + I_SEARCH + "<span>Web search</span></button>" +
+    '<button type="button" class="tchip" data-tool="agent" aria-pressed="' + !!state.agent + '">' + I_TERM + "<span>Tools</span></button>" +
     '<button type="button" class="tchip" data-tool="style" aria-haspopup="menu">' + I_STYLE + "<span>" + esc(st) + "</span></button>" +
     '<button type="button" class="tchip" data-tool="project" aria-haspopup="menu">' + I_FOLDER + "<span>" + (pj ? esc(pj) : "No project") + "</span></button>";
 }
@@ -987,7 +1019,7 @@ function popAt(anchor, html) {
 $("#tools").addEventListener("click", e => {
   const b = e.target.closest("[data-tool]"); if (!b) return; e.stopPropagation();
   const t = b.dataset.tool;
-  if (t === "think" || t === "search") { state[t] = !state[t]; store.set(t, state[t] ? "1" : "0"); renderTools(); if (t === "think" && state.think) toast("Thinking is on. Replies take longer and use more tokens."); return; }
+  if (t === "think" || t === "search" || t === "agent") { state[t] = !state[t]; store.set(t, state[t] ? "1" : "0"); renderTools(); if (t === "think" && state.think) toast("Thinking is on. Replies take longer and use more tokens."); if (t === "agent" && state.agent) toast("Tools on: the AI can use a terminal (you tap Allow), files in its workspace folder, and skills."); return; }
   resetPop();
   if (t === "style") popAt(b, styleList().map(x => '<button role="menuitemradio" aria-checked="' + (x.id === state.style) + '" data-style="' + x.id + '"><span class="nm">' + esc(x.label) + '</span><span class="tick">' + (x.id === state.style ? "●" : "") + "</span></button>").join(""));
   if (t === "project") popAt(b, '<button data-pj="">No project</button>' + state.projects.map(x => '<button data-pj="' + x.id + '"><span class="nm">' + esc(x.name) + "</span></button>").join("") + (state.projects.length ? "" : '<div class="nt" style="padding:8px 12px">No projects yet. Create one from the sidebar.</div>'));
@@ -1102,7 +1134,7 @@ function applyPrefs() {
   state.fs = +store.get("fs", "16") || 16;
   document.documentElement.style.setProperty("--fs", state.fs + "px");
   state.enterSends = store.get("enter", coarse ? "0" : "1") === "1";
-  state.think = store.get("think", "0") === "1"; state.search = store.get("search", "0") === "1";
+  state.think = store.get("think", "0") === "1"; state.search = store.get("search", "0") === "1"; state.agent = store.get("agent", "0") === "1";
 }
 function updateName(n) {
   state.name = n; document.title = n;

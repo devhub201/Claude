@@ -67,7 +67,7 @@ def main():
     tmp = tempfile.mkdtemp()
     mock = subprocess.Popen([sys.executable, os.path.join(HERE, "mock_api.py"), str(MOCK_PORT)])
     env = {k: v for k, v in os.environ.items() if not k.startswith("CHAT_") and k != "ANTHROPIC_API_KEY"}
-    env.update(CHAT_PORT=str(APP_PORT), CHAT_API_BASE=f"http://127.0.0.1:{MOCK_PORT}", CHAT_DATA=tmp)
+    env.update(CHAT_PORT=str(APP_PORT), CHAT_API_BASE=f"http://127.0.0.1:{MOCK_PORT}", CHAT_DATA=tmp, CHAT_MSG_LIMIT="500", CLAUSE_WORKSPACE=os.path.join(tmp, "ws"))
     app = subprocess.Popen([sys.executable, os.path.join(ROOT, "chat.py")], env=env)
     try:
         wait_port(MOCK_PORT)
@@ -361,6 +361,47 @@ def main():
         s, j = c2.req("GET", "/api/chats")
         assert s == 200
 
+        # ---- agent tools (terminal runs only after Allow) ----
+        s, tchat = c2.req("POST", "/api/chats", {"model": "claude-haiku-5-5"})
+        tid_chat = tchat["id"]
+        s, ev = c2.stream(f"/api/chats/{tid_chat}/messages", {"content": "TOOLDEMO plain", "agent": False})
+        assert s == 200, ev
+        assert "<tool>" in text_of(ev) and not any("tool" in e for e in ev), "agent off: raw text, nothing executed"
+        c2.req("POST", "/api/tools/auto", {"on": True})
+        s, ev = c2.stream(f"/api/chats/{tid_chat}/messages", {"content": "TOOLDEMO auto", "agent": True})
+        tx = text_of(ev)
+        assert "<tool" not in tx and "Checking now." in tx and "The command said: agent-ok" in tx, tx
+        res = [e["tool_result"] for e in ev if "tool_result" in e]
+        assert res and res[0]["status"] == "done" and "agent-ok" in res[0]["output"], res
+        c2.req("POST", "/api/tools/auto", {"on": False})
+
+        def drive(allow):
+            conn = http.client.HTTPConnection("127.0.0.1", APP_PORT, timeout=30)
+            conn.request("POST", f"/api/chats/{tid_chat}/messages", json.dumps({"content": "TOOLDEMO ask", "agent": True}),
+                         {"Content-Type": "application/json", "X-Chat": "1", "Cookie": c2.cookie})
+            r = conn.getresponse()
+            evs, asked = [], False
+            for line in iter(r.readline, b""):
+                line = line.decode().strip()
+                if not line.startswith("data:"):
+                    continue
+                e = json.loads(line[5:]); evs.append(e)
+                if e.get("tool", {}).get("status") == "approval" and not asked:
+                    asked = True
+                    assert not [x for x in evs if "tool_result" in x], "must not run before Allow"
+                    s2, j2 = c2.req("POST", "/api/tools/" + e["tool"]["id"], {"allow": allow})
+                    assert s2 == 200, (s2, j2)
+            conn.close()
+            return asked, evs
+        asked, evs = drive(True)
+        assert asked and "The command said: agent-ok" in text_of(evs), text_of(evs)
+        asked, evs = drive(False)
+        r2 = [e["tool_result"] for e in evs if "tool_result" in e]
+        assert asked and r2[0]["status"] == "denied" and "did not allow" in text_of(evs), (r2, text_of(evs))
+        s, j = c2.req("POST", "/api/tools/abcdefabcdef", {"allow": True})
+        assert s == 404, "unknown approval id"
+        s, hist = c2.req("GET", f"/api/chats/{tid_chat}")
+        assert any(((m.get("extra") or {}).get("tools")) for m in hist["messages"]), "tool calls are saved with the reply"
         print("ALL OK")
     finally:
         app.terminate()

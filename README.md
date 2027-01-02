@@ -75,3 +75,10 @@ For a permanent address, add a public hostname for http://localhost:8090 in your
 ## Free models (OmniRoute)
 
 `./free-setup.sh` installs [OmniRoute](https://github.com/cheaper-inference/OmniRoute), a router that pools free provider tiers, and starts it on localhost:20128. Create a key in its dashboard, then run `./free-setup.sh YOUR-KEY` to wire this app to it. Non-Claude models (like `auto`) run without extended thinking and web search. Keep the router port closed to the internet.
+
+## Tools (terminal, files, web search, skills)
+
+Turn on the **Tools** chip (terminal, files, skills) and/or **Web search** under the message box. They work with any model, including OpenAI-style gateways.
+- The AI can run shell commands in the `workspace/` folder. **Every command waits for your Allow tap** ("Always allow" lasts until the app restarts). This is not a hardened sandbox: it runs as your user, so only allow what you understand.
+- Files are limited to `workspace/`. Web pages are fetched only from public addresses. Search uses DuckDuckGo.
+- **Skills** are folders in `skills/<name>/SKILL.md` (front matter with `name` and `description`, then instructions). Add your own, or ask the AI to save one.
