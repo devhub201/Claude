@@ -105,6 +105,30 @@ def parse_call(text: str):
             continue
         if isinstance(j, dict) and isinstance(j.get("name"), str) and isinstance(j.get("args", {}), dict):
             return j["name"], j.get("args", {}), m.end()
+    return _parse_dsml(text)
+
+
+# Some gateway models (DeepSeek family) answer in their own call format instead of <tool>:
+#   <｜DSML｜ invoke name="bash"><｜DSML｜ parameter name="command" string="true">ls</｜DSML｜ parameter></｜DSML｜ invoke>
+# Accept it too and map the usual names onto ours.
+_DSML_ALIAS = {"bash": "run", "shell": "run", "terminal": "run", "sh": "run", "exec": "run", "execute": "run",
+               "search": "web_search", "websearch": "web_search", "web": "web_search", "fetch": "fetch_url",
+               "webfetch": "fetch_url", "read": "read_file", "write": "write_file", "ls": "list_files"}
+_DSML_ARG = {"run": {"cmd": "command", "script": "command"}, "web_search": {"q": "query"}, "fetch_url": {"link": "url"},
+             "read_file": {"file": "path", "file_path": "path"}, "write_file": {"file": "path", "file_path": "path", "text": "content"}}
+
+
+def _parse_dsml(text: str):
+    for m in re.finditer(r"invoke\s+name\s*=\s*\"([\w.-]+)\"\s*>(.*?)<\s*/[^>]*invoke\s*>", text, re.S):
+        if "DSML" not in text[max(0, m.start() - 24):m.start()]:
+            continue
+        name = _DSML_ALIAS.get(m.group(1).lower(), m.group(1).lower())
+        args = {}
+        for p in re.finditer(r"parameter\s+name\s*=\s*\"([\w.-]+)\"[^>]*>(.*?)<\s*/[^>]*parameter\s*>", m.group(2), re.S):
+            if p.group(1) == "description":
+                continue
+            args[_DSML_ARG.get(name, {}).get(p.group(1), p.group(1))] = p.group(2).strip("\n")
+        return name, args, m.end()
     return None
 
 
@@ -120,12 +144,13 @@ class ToolFilter:
             self.buf += s
             return ""
         self.buf += s
-        i = self.buf.find("<tool")
+        hits = [k for k in (self.buf.find("<tool"), self.buf.find("<\uff5cDSML"), self.buf.find("<|DSML")) if k >= 0]
+        i = min(hits) if hits else -1
         if i >= 0:
             out, self.buf, self.held = self.buf[:i], self.buf[i:], True
             return out
-        for k in range(min(len(self.TAG) - 1, len(self.buf)), 0, -1):   # maybe a partial "<too" at the end
-            if self.TAG.startswith(self.buf[-k:]):
+        for k in range(min(len(self.TAG) - 1, len(self.buf)), 0, -1):   # maybe a partial "<too" / "<｜DS" at the end
+            if self.TAG.startswith(self.buf[-k:]) or "<\uff5cDSML".startswith(self.buf[-k:]):
                 out, self.buf = self.buf[:-k], self.buf[-k:]
                 return out
         out, self.buf = self.buf, ""
